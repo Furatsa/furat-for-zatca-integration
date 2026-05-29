@@ -33,6 +33,7 @@ class AdminActions {
 		add_action( 'admin_post_furat_wc_manual_sync', array( $this, 'manual_sync' ) );
 		add_action( 'admin_post_furat_wc_bulk_sync', array( $this, 'bulk_sync' ) );
 		add_action( 'admin_post_furat_wc_export_history', array( $this, 'export_history' ) );
+		add_action( 'admin_post_furat_wc_clear_cache', array( $this, 'clear_cache' ) );
 		add_action( 'wp_ajax_furat_wc_tax_constants', array( $this, 'ajax_tax_constants' ) );
 	}
 
@@ -176,6 +177,34 @@ class AdminActions {
 			fputcsv( $out, $row );
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		exit;
+	}
+
+	public function clear_cache(): void {
+		$this->guard( 'furat_wc_clear_cache' );
+
+		$type = sanitize_key( wp_unslash( $_GET['cache_type'] ?? '' ) );
+		$transients = array(
+			'tax_constants' => 'furat_wc_tax_constants',
+			'currencies'    => 'furat_wc_currencies',
+			'payment_types' => 'furat_wc_payment_types',
+		);
+
+		if ( isset( $transients[ $type ] ) ) {
+			delete_transient( $transients[ $type ] );
+
+			/* translators: %s: Cache type name (e.g. tax constants). */
+			$message = sprintf( __( 'Furat %s cache cleared successfully.', 'furat-for-woocommerce' ), str_replace( '_', ' ', $type ) );
+			$url = add_query_arg( array(
+				'furat_notice'     => 'success',
+				'furat_notice_msg' => rawurlencode( $message ),
+			), wp_get_referer() ?: admin_url( 'admin.php?page=furat-wc-tools' ) );
+
+			wp_safe_redirect( $url );
+			exit;
+		}
+
+		wp_safe_redirect( wp_get_referer() ?: admin_url( 'admin.php?page=furat-wc-tools' ) );
 		exit;
 	}
 

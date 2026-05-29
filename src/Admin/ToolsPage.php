@@ -71,6 +71,12 @@ class ToolsPage {
 				<?php endforeach; ?>
 				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_export_history' ), 'furat_wc_export_history' ) ); ?>"><?php esc_html_e( 'Export history', 'furat-for-woocommerce' ); ?></a>
 			</p>
+			<h2><?php esc_html_e( 'Cache Management', 'furat-for-woocommerce' ); ?></h2>
+			<p>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=tax_constants' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Tax Constants Cache', 'furat-for-woocommerce' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=currencies' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Currencies Cache', 'furat-for-woocommerce' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=payment_types' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Payment Types Cache', 'furat-for-woocommerce' ); ?></a>
+			</p>
 			<h2><?php esc_html_e( 'Sync History', 'furat-for-woocommerce' ); ?></h2>
 			<?php $this->render_rows( $this->history->latest( false, 25 ) ); ?>
 			<h2><?php esc_html_e( 'Failed Jobs', 'furat-for-woocommerce' ); ?></h2>

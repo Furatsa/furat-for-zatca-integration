@@ -77,6 +77,7 @@ class SettingsPage {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
+		check_admin_referer( 'woocommerce-settings' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$input = isset( $_POST['furat_wc_settings'] ) && is_array( $_POST['furat_wc_settings'] ) ? wp_unslash( $_POST['furat_wc_settings'] ) : array();

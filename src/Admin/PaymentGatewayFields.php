@@ -39,15 +39,12 @@ class PaymentGatewayFields {
 	}
 
 	public function register(): void {
-		add_filter( 'woocommerce_generate_furat_clear_cache_html', array( $this, 'render_clear_cache_field' ), 10, 4 );
 		add_filter( 'experimental_woocommerce_admin_payment_reactify_render_sections', array( $this, 'filter_react_sections' ) );
 		add_filter( 'woocommerce_settings_api_form_fields_bacs', array( $this, 'add_payment_type_field' ) );
 		add_filter( 'woocommerce_settings_api_form_fields_cheque', array( $this, 'add_payment_type_field' ) );
 		add_filter( 'woocommerce_settings_api_form_fields_cod', array( $this, 'add_payment_type_field' ) );
 		add_filter( 'woocommerce_payment_gateways', array( $this, 'replace_offline_gateways' ), 5 );
 		add_action( 'wc_payment_gateways_initialized', array( $this, 'register_gateway_fields' ) );
-		add_action( 'admin_post_furat_wc_clear_payment_types', array( $this, 'clear_payment_types_cache' ) );
-		add_action( 'admin_notices', array( $this, 'maybe_notice_cache_cleared' ) );
 	}
 
 	/**
@@ -120,14 +117,6 @@ class PaymentGatewayFields {
 			'options'     => $options,
 			'default'     => '',
 		);
-
-		$fields['furat_payment_types_cache'] = array(
-			'title'       => __( 'Payment types cache', 'furat-for-woocommerce' ),
-			'type'        => 'furat_clear_cache',
-			'description' => __( 'Clear cached payment types and reload from Furat.', 'furat-for-woocommerce' ),
-			'desc_tip'    => false,
-		);
-
 		return $fields;
 	}
 
@@ -138,72 +127,6 @@ class PaymentGatewayFields {
 	public function strip_non_option_fields( array $settings ): array {
 		unset( $settings['furat_payment_types_cache'] );
 		return $settings;
-	}
-
-	/**
-	 * @param string $field_html
-	 * @param string $key
-	 * @param array<string, mixed> $data
-	 * @param object $settings_api
-	 */
-	public function render_clear_cache_field( string $field_html, string $key, array $data, object $settings_api ): string {
-		$defaults = array(
-			'title'       => '',
-			'description' => '',
-		);
-		$data = wp_parse_args( $data, $defaults );
-
-		$return_url = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		$action_url = add_query_arg(
-			'furat_return',
-			rawurlencode( $return_url ),
-			admin_url( 'admin-post.php?action=furat_wc_clear_payment_types' )
-		);
-		$action_url = wp_nonce_url( $action_url, 'furat_wc_clear_payment_types' );
-
-		ob_start();
-		?>
-		<tr valign="top">
-			<th scope="row" class="titledesc">
-				<label><?php echo wp_kses_post( (string) $data['title'] ); ?></label>
-			</th>
-			<td class="forminp">
-				<a class="button" href="<?php echo esc_url( $action_url ); ?>"><?php esc_html_e( 'Clear cache', 'furat-for-woocommerce' ); ?></a>
-				<?php if ( ! empty( $data['description'] ) ) : ?>
-					<p class="description"><?php echo wp_kses_post( (string) $data['description'] ); ?></p>
-				<?php endif; ?>
-			</td>
-		</tr>
-		<?php
-		return (string) ob_get_clean();
-	}
-
-	public function clear_payment_types_cache(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You are not allowed to perform this action.', 'furat-for-woocommerce' ) );
-		}
-
-		check_admin_referer( 'furat_wc_clear_payment_types' );
-		delete_transient( 'furat_wc_payment_types' );
-
-		$return_url = isset( $_GET['furat_return'] ) ? rawurldecode( sanitize_text_field( wp_unslash( $_GET['furat_return'] ) ) ) : '';
-		$return_url = $return_url ?: ( wp_get_referer() ?: admin_url( 'admin.php?page=wc-settings&tab=checkout' ) );
-		$return_url = add_query_arg( 'furat_wc_cache_cleared', '1', $return_url );
-		wp_safe_redirect( $return_url );
-		exit;
-	}
-
-	public function maybe_notice_cache_cleared(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( empty( $_GET['furat_wc_cache_cleared'] ) ) {
-			return;
-		}
-
-		printf(
-			'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
-			esc_html__( 'Furat payment types cache cleared.', 'furat-for-woocommerce' )
-		);
 	}
 
 	private function maybe_patch_gateway_form_fields( WC_Payment_Gateway $gateway ): void {
