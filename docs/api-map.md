@@ -14,48 +14,130 @@ Authentication:
 
 - Header: `Authorization: Bearer {access_token}`
 - Header: `Accept: application/json`
-- JSON writes use `Content-Type: application/json` unless attachments are added later.
+- JSON writes use `Content-Type: application/json`.
 
 ## Common Lookups
 
 | Name | Method | Path | Notes |
 | --- | --- | --- | --- |
-| Currencies | GET | `/app/currencies` | Use returned `id` as `currency_id`. |
-| Tax constants | GET | `/app/tax-constants` | Provides tax types, tax codes, and rates. |
-| Payment types | GET | `/app/paymentTypes` | Use returned `id` as `payment_type_id`. |
+| Currencies | GET | `/app/currencies` | Used for currency lookups and dropdowns. |
+| Tax constants | GET | `/app/tax-constants` | Provides tax types and exemption reasons for tax-rate mapping. |
+| Payment types | GET | `/app/paymentTypes?per_page=100` | Used for payment gateway mapping. The plugin requests 100 records. |
 
 ## Customers
 
 | Name | Method | Path | Notes |
 | --- | --- | --- | --- |
 | Search customer | GET | `/app/customers-by-name?name={search_term}` | Used before creating customers to avoid duplicates. |
-| Create customer | POST | `/app/add-customer` | Creates a new customer. |
+| Create customer | POST | `/app/add-customer` | Creates a new customer from a WordPress user or order billing details. |
 
-Create customer fields include `name_ar`, `name_en`, `tax_number`, `phone`, `email`, `address`, `buildingNumber`, `district`, `city`, `mailbox`.
+Customer payload used by the plugin:
+
+- Shared fields: `name_ar`, `name_en`, `tax_number`, `phone`, `email`, `address`, `buildingNumber`, `district`, `city`, `mailbox`
+- User sync only: `customer_type_id` with value `8`
+- Empty strings and `null` values are filtered out before sending
+
+Name fallback rules:
+
+- `name_ar` uses the Arabic name when Arabic characters are present, otherwise `العميل رقم #{id}`
+- `name_en` uses the English name when Latin characters are present, otherwise `Customer #{id}`
 
 ## Items
 
 | Name | Method | Path | Notes |
 | --- | --- | --- | --- |
-| List items | GET | `/app/items` | Supports `per_page`. |
+| List items | GET | `/app/items` | Used when the plugin needs the item catalog. |
 | Create item | POST | `/app/items` | Creates a product/service. |
 | Get item | GET | `/app/items/{id}` | Gets a specific item. |
 | Update item | PUT | `/app/items/{id}` | Updates item fields. |
 
-Item fields include `name`, `price`, `description`, `cost`, `barcode`, `tax_ids`, `item_category_id`, `stock_management`, `account_id`, `reorder_level`.
+Item payload used by the plugin:
+
+- `name`
+- `price`
+- `description`
+- `barcode`
+- `stock_management`
+- `reorder_level`
+
+The plugin does not currently send optional fields such as `cost`, `tax_ids`, `item_category_id`, or `account_id`.
 
 ## Invoices
 
 | Name | Method | Path | Notes |
 | --- | --- | --- | --- |
-| List invoices | GET | `/app/invoices` | Supports `per_page`, `start_date`, `end_date`. |
-| Create invoice | POST | `/app/invoices` | Creates invoice with customer and item IDs. |
+| Create invoice | POST | `/app/invoices` | Creates invoice with customer, item, payment, and transaction data. |
 | Get invoice | GET | `/app/invoices/{id}` | Reads invoice status and totals. |
-| Search invoice by reference | GET | `/app/invoices/reference/{reference}` | Used for idempotency where available. |
+| Search invoice by reference | GET | `/app/invoices/reference/{reference}` | Used for idempotency lookups. |
 
-Invoice fields include `customer_id`, `branch_id`, `date`, `delivery_date`, `currency_id`, `currency_rate`, `notes`, `terms`, `is_recurring`, `items`, optional `payments`, optional `transaction`.
+Invoice payload used by the plugin:
 
-Item line fields include `id`, `quantity`, `price`, `tax`, `description`, `tax_type`, `tax_code`, `tax_description`.
+- `customer_id`
+- `currency_id`
+- `currency_rate`
+- `date`
+- `delivery_date`
+- `tax_type`
+- `tax`
+- `tax_code`
+- `tax_description`
+- `paymentsCount`
+- `webhook`
+- `items`
+- `payments`
+- `transaction`
+- `discountsCharges`
+- `hasValidDiscountsCharges`
+
+Embedded invoice item fields:
+
+- `id`
+- `name`
+- `price`
+- `quantity`
+- `tax`
+- `description`
+- `taxType`
+- `tax_type`
+- `tax_code`
+- `tax_description`
+
+Embedded payment schedule fields:
+
+- `due_date`
+- `vat`
+- `price_before_vat`
+- `price_after_vat`
+- `description`
+- `is_include_tax`
+- `percentage`
+- `total`
+
+Embedded transaction fields in the invoice payload:
+
+- `amount`
+- `payment_type_id`
+- `transaction_date`
+- `description`
+
+Embedded discounts/charges fields:
+
+- `type`
+- `value_type`
+- `value`
+- `reason`
+- `tax_type`
+- `tax_code`
+- `tax_description`
+- `vat_percentage`
+- `tax_percentage`
+- `amount`
+- `calculated_amount`
+- `is_item_discount`
+
+Date fields are sent in UTC using `Y-m-d H:i:s`.
+
+The plugin only includes order items that already have a stored Furat item ID. If no mapped items are available, invoice sync is skipped.
 
 ## Payments / Transactions
 
@@ -63,15 +145,29 @@ Item line fields include `id`, `quantity`, `price`, `tax`, `description`, `tax_t
 | --- | --- | --- | --- |
 | Create transaction | POST | `/app/transactions` | Records a payment against an invoice payment id. |
 
-Transaction fields include `refrence_id`, `amount`, `payment_type_id`, `payment_id`, `isPaid`, `description`, `transaction_date`.
+Transaction payload used by the plugin:
+
+- `refrence_id` (spelled exactly this way in code)
+- `amount`
+- `payment_type_id`
+- `payment_id`
+- `isPaid`
+- `description`
+- `transaction_date`
 
 ## Refunds
 
 | Name | Method | Path | Notes |
 | --- | --- | --- | --- |
-| Create refund | POST | `/app/refunds` | Creates refund against original transaction. |
+| Create refund | POST | `/app/refunds` | Creates refund against the original transaction. |
 
-Refund fields include `amount`, `reason`, `transaction_id`, optional `refund_type`, optional refunded `items`.
+Refund payload used by the plugin:
+
+- `amount`
+- `reason`
+- `transaction_id`
+
+The plugin does not currently send optional refund fields such as `refund_type` or refunded `items`.
 
 ## Response Codes
 
@@ -85,9 +181,8 @@ Refund fields include `amount`, `reason`, `transaction_id`, optional `refund_typ
 | 422 | Validation error |
 | 500 | Internal server error |
 
-## Open Questions
+## Integration Notes
 
-- The supplied API documents do not define Furat webhook event signature header names. The plugin supports common headers `X-Furat-Signature` and `X-Hub-Signature-256` using HMAC SHA-256 until Furat confirms the exact header.
-- The transaction endpoint requires `payment_id` from invoice payments. When Furat does not return a payment schedule ID, the plugin falls back to invoice ID and records a retryable failure if the API rejects it.
-- Product lookup by SKU/barcode is not documented. The plugin stores local Furat item IDs and uses list/search fallback only where the API response allows it.
-
+- The supplied API documents do not define Furat webhook signature header names. The plugin accepts `X-Furat-Signature` and `X-Hub-Signature-256` using HMAC SHA-256 until Furat confirms the exact header.
+- The plugin uses search-before-create for customers and id-based update/create for items, invoices, transactions, and refunds.
+- The transaction sync path depends on an invoice payment id when available and falls back to the invoice id if needed.
