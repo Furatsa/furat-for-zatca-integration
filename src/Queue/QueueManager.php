@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Queue;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\Logs\Logger;
 use FuratWooCommerce\Services\CustomerSyncService;
 use FuratWooCommerce\Services\InvoiceSyncService;

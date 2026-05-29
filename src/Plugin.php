@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\Admin\AdminActions;
 use FuratWooCommerce\Admin\MetaBoxes;
 use FuratWooCommerce\Admin\PaymentGatewayFields;
@@ -56,6 +58,7 @@ class Plugin {
 	}
 
 	public function boot(): void {
+		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
 		load_plugin_textdomain( 'furat-woocommerce', false, dirname( plugin_basename( FURAT_WC_FILE ) ) . '/languages' );
 
 		Compatibility::declare();

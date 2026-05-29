@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Admin;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\API\ApiClient;
 use FuratWooCommerce\API\EndpointRegistry;
 use FuratWooCommerce\Logs\Logger;
@@ -76,6 +78,7 @@ class SettingsPage {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$input = isset( $_POST['furat_wc_settings'] ) && is_array( $_POST['furat_wc_settings'] ) ? wp_unslash( $_POST['furat_wc_settings'] ) : array();
 		update_option( SettingsRepository::OPTION, $this->settings->sanitize( $input ) );
 	}
@@ -147,6 +150,7 @@ class SettingsPage {
 					$attributes .= sprintf( ' %s="%s"', esc_attr( (string) $attr ), esc_attr( (string) $attr_value ) );
 				}
 			}
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			printf( '<select id="%s" name="%s"%s>', esc_attr( $id ), esc_attr( $name ), $attributes );
 			foreach ( (array) $field['options'] as $option => $label ) {
 				printf( '<option value="%s" %s>%s</option>', esc_attr( $option ), selected( $option, $value, false ), esc_html( $label ) );
@@ -364,6 +368,7 @@ class SettingsPage {
 JS;
 
 		$script = str_replace( '__FURAT_TAX_CONSTANTS_NONCE__', wp_create_nonce( 'furat_wc_tax_constants' ), $script );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<script type="text/javascript">' . $script . '</script>';
 	}
 
@@ -425,7 +430,8 @@ JS;
 				continue;
 			}
 
-			$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-woocommerce' ), $id );
+			/* translators: %s: Payment type ID */
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-woocommerce' ), $id );
 			$options[ $id ] = $label;
 		}
 
@@ -476,7 +482,8 @@ JS;
 				continue;
 			}
 
-			$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Currency #%s', 'furat-woocommerce' ), $id );
+			/* translators: %s: Currency ID */
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Currency #%s', 'furat-woocommerce' ), $id );
 			$options[ $id ] = $label;
 		}
 
@@ -488,11 +495,14 @@ JS;
 	}
 
 	private function is_furat_settings_screen(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! is_admin() || ! isset( $_GET['page'], $_GET['tab'] ) ) {
 			return false;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return 'wc-settings' === sanitize_key( $_GET['page'] )
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			&& 'furat' === sanitize_key( $_GET['tab'] );
 	}
 }

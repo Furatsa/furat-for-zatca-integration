@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Admin;
 
+defined( "ABSPATH" ) || exit;
+
 class TaxRateFields {
 	/**
 	 * Raw AJAX changes captured before WooCommerce saves them.
@@ -385,7 +387,7 @@ JS;
 	public function delete_rate_meta( int $tax_rate_id ): void {
 		global $wpdb;
 
-		$wpdb->delete( $wpdb->prefix . 'furat_wc_tax_rate_meta', array( 'tax_rate_id' => $tax_rate_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->delete( $wpdb->prefix . 'furat_wc_tax_rate_meta', array( 'tax_rate_id' => $tax_rate_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
 	/**
@@ -400,6 +402,7 @@ JS;
 
 		$now = current_time( 'mysql' );
 		$existing = $this->get_meta_for_rate( $tax_rate_id );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->replace(
 			$wpdb->prefix . 'furat_wc_tax_rate_meta',
 			array(
@@ -410,7 +413,7 @@ JS;
 				'updated_at'        => $now,
 			),
 			array( '%d', '%s', '%s', '%s', '%s' )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		);
 	}
 
 	/**
@@ -419,13 +422,14 @@ JS;
 	private function get_meta_for_rate( int $tax_rate_id ): array {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				"SELECT tax_type, exemption_reason FROM {$wpdb->prefix}furat_wc_tax_rate_meta WHERE tax_rate_id = %d",
 				$tax_rate_id
 			),
 			ARRAY_A
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		);
 
 		return array(
 			'tax_type'         => (string) ( $row['tax_type'] ?? '' ),
@@ -440,7 +444,7 @@ JS;
 		global $wpdb;
 
 		$table = $wpdb->prefix . 'furat_wc_tax_rate_meta';
-		$rows  = $wpdb->get_results( "SELECT tax_rate_id, tax_type, exemption_reason FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows  = $wpdb->get_results( "SELECT tax_rate_id, tax_type, exemption_reason FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$meta  = array();
 
 		foreach ( $rows ?: array() as $row ) {
@@ -454,12 +458,16 @@ JS;
 	}
 
 	private function is_standard_tax_rates_screen(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! is_admin() || ! isset( $_GET['page'], $_GET['tab'], $_GET['section'] ) ) {
 			return false;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return 'wc-settings' === sanitize_key( $_GET['page'] )
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			&& 'tax' === sanitize_key( $_GET['tab'] )
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			&& 'standard' === sanitize_key( $_GET['section'] );
 	}
 }

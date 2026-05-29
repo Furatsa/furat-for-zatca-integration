@@ -1,16 +1,22 @@
 <?php
 /**
- * Plugin Name: Furat WooCommerce Integration
- * Plugin URI: https://furat.sa/furat-woocommerce
+ * Plugin Name: Furat integration for WC
+ * Plugin URI: https://furat.sa/furat-integration-for-wc
  * Description: Synchronizes WooCommerce customers, items, invoices, payments, and refunds with the Furat billing API.
  * Version: 0.1.0
  * Author: Furat Team
- * Text Domain: furat-woocommerce
+ * Text Domain: furat-integration-for-wc
  * Domain Path: /languages
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce
  * WC requires at least: 8.0
  * WC tested up to: 10.3
+* License: GPLv2 or later
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.html
+* License: GPLv2 or later
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.html
+* License: GPLv2 or later
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  *
  * @package FuratWooCommerce
  */
@@ -28,7 +34,7 @@ if ( PHP_VERSION_ID < 80200 ) {
 		static function (): void {
 			printf(
 				'<div class="notice notice-error"><p>%s</p></div>',
-				esc_html__( 'Furat WooCommerce Integration requires PHP 8.2 or newer.', 'furat-woocommerce' )
+				esc_html__( 'Furat WooCommerce Integration requires PHP 8.2 or newer.', 'furat-integration-for-wc' )
 			);
 		}
 	);

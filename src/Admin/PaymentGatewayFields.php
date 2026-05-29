@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Admin;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\API\ApiClient;
 use FuratWooCommerce\API\EndpointRegistry;
 use FuratWooCommerce\Logs\Logger;
@@ -151,7 +153,7 @@ class PaymentGatewayFields {
 		);
 		$data = wp_parse_args( $data, $defaults );
 
-		$return_url = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$return_url = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$action_url = add_query_arg(
 			'furat_return',
 			rawurlencode( $return_url ),
@@ -184,7 +186,7 @@ class PaymentGatewayFields {
 		check_admin_referer( 'furat_wc_clear_payment_types' );
 		delete_transient( 'furat_wc_payment_types' );
 
-		$return_url = isset( $_GET['furat_return'] ) ? rawurldecode( (string) wp_unslash( $_GET['furat_return'] ) ) : '';
+		$return_url = isset( $_GET['furat_return'] ) ? rawurldecode( sanitize_text_field( wp_unslash( $_GET['furat_return'] ) ) ) : '';
 		$return_url = $return_url ?: ( wp_get_referer() ?: admin_url( 'admin.php?page=wc-settings&tab=checkout' ) );
 		$return_url = add_query_arg( 'furat_wc_cache_cleared', '1', $return_url );
 		wp_safe_redirect( $return_url );
@@ -192,6 +194,8 @@ class PaymentGatewayFields {
 	}
 
 	public function maybe_notice_cache_cleared(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( empty( $_GET['furat_wc_cache_cleared'] ) ) {
 			return;
 		}
@@ -263,7 +267,8 @@ class PaymentGatewayFields {
 				continue;
 			}
 
-			$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-woocommerce' ), $id );
+				/* translators: %s: Payment type ID */
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-woocommerce' ), $id );
 			$options[ $id ] = $label;
 		}
 

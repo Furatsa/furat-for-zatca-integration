@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Webhooks;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\Database\SyncHistoryRepository;
 use FuratWooCommerce\Logs\Logger;
 use FuratWooCommerce\Queue\QueueManager;

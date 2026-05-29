@@ -1,8 +1,8 @@
-=== Furat WooCommerce Integration ===
+=== Furat for WooCommerce ===
 Contributors: furat
 Requires at least: 6.5
 Requires PHP: 8.2
-Tested up to: 6.8
+Tested up to: 7.0
 Stable tag: 0.1.0
 License: GPLv2 or later
 Tags: woocommerce, invoices, accounting, furat
@@ -11,12 +11,12 @@ Synchronizes WooCommerce customers, items, invoices, payments, refunds, and webh
 
 == Description ==
 
-Furat WooCommerce Integration adds a WooCommerce settings tab, Action Scheduler based queues, Furat API services, webhook handling, HPOS compatibility, logging, and admin diagnostics.
+Furat for WooCommerce adds a WooCommerce settings tab, Action Scheduler based queues, Furat API services, webhook handling, HPOS compatibility, logging, and admin diagnostics.
 
 == Installation ==
 
 1. Upload the plugin to `wp-content/plugins/furat-woocommerce`.
 2. Activate WooCommerce.
-3. Activate Furat WooCommerce Integration.
+3. Activate Furat for WooCommerce.
 4. Go to WooCommerce > Settings > Furat and configure API credentials.
 

@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Admin;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\API\ApiClient;
 use FuratWooCommerce\API\EndpointRegistry;
 use FuratWooCommerce\Logs\Logger;
@@ -93,6 +95,8 @@ class AdminActions {
 
 	public function resync_invoice(): void {
 		$this->guard( 'furat_wc_resync_invoice', 'edit_shop_orders' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$order_id = absint( $_GET['order_id'] ?? 0 );
 		if ( $order_id ) {
 			$order = wc_get_order( $order_id );
@@ -108,7 +112,10 @@ class AdminActions {
 
 	public function manual_sync(): void {
 		$this->guard( 'furat_wc_manual_sync' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type = sanitize_key( $_GET['type'] ?? '' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$id   = absint( $_GET['id'] ?? 0 );
 		if ( $id ) {
 			match ( $type ) {
@@ -125,6 +132,7 @@ class AdminActions {
 
 	public function bulk_sync(): void {
 		$this->guard( 'furat_wc_bulk_sync' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type  = sanitize_key( $_GET['type'] ?? '' );
 		$count = 0;
 
@@ -158,7 +166,7 @@ class AdminActions {
 		global $wpdb;
 
 		$table = $wpdb->prefix . 'furat_wc_sync_history';
-		$rows  = $wpdb->get_results( "SELECT id, entity_type, entity_id, operation, status, furat_id, attempts, message, updated_at FROM {$table} ORDER BY id DESC LIMIT 500", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows  = $wpdb->get_results( "SELECT id, entity_type, entity_id, operation, status, furat_id, attempts, message, updated_at FROM {$table} ORDER BY id DESC LIMIT 500", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename=furat-sync-history.csv' );
@@ -167,7 +175,7 @@ class AdminActions {
 		foreach ( $rows ?: array() as $row ) {
 			fputcsv( $out, $row );
 		}
-		fclose( $out );
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
 	}
 

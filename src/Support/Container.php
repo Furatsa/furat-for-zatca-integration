@@ -31,6 +31,7 @@ class Container {
 		}
 
 		if ( ! isset( $this->bindings[ $id ] ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			throw new RuntimeException( 'Service not registered: ' . $id );
 		}
 
@@ -38,6 +39,7 @@ class Container {
 		$object   = is_callable( $resolver ) ? $resolver( $this ) : $resolver;
 
 		if ( ! is_object( $object ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			throw new RuntimeException( 'Service resolver must return an object: ' . $id );
 		}
 

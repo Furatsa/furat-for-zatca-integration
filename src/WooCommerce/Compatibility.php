@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\WooCommerce;
 
+defined( "ABSPATH" ) || exit;
+
 class Compatibility {
 	public static function declare(): void {
 		add_action(

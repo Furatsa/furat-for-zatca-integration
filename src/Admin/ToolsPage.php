@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Admin;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\Database\SyncHistoryRepository;
 use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
@@ -30,10 +32,13 @@ class ToolsPage {
 	}
 
 	public function settings_notice(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( empty( $_GET['furat_notice'] ) ) {
 			return;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type = 'success' === sanitize_key( $_GET['furat_notice'] ) ? 'success' : 'error';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$msg  = sanitize_text_field( wp_unslash( $_GET['furat_notice_msg'] ?? '' ) );
 		printf( '<div class="notice notice-%s"><p>%s</p></div>', esc_attr( $type ), esc_html( $msg ) );
 	}
@@ -43,8 +48,14 @@ class ToolsPage {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Furat Tools', 'furat-woocommerce' ); ?></h1>
 			<h2><?php esc_html_e( 'Health Check', 'furat-woocommerce' ); ?></h2>
-			<?php if ( isset( $_GET['furat_bulk_count'] ) ) : ?>
-				<div class="notice notice-success"><p><?php echo esc_html( sprintf( __( 'Queued %d Furat jobs.', 'furat-woocommerce' ), absint( $_GET['furat_bulk_count'] ) ) ); ?></p></div>
+			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+							if ( isset( $_GET['furat_bulk_count'] ) ) : ?>
+				<div class="notice notice-success"><p><?php
+									/* translators: %d: number of queued jobs */
+									// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+									/* translators: %s: Number of queued jobs */
+									echo esc_html( sprintf( __( 'Queued %d Furat jobs.', 'furat-woocommerce' ), absint( $_GET['furat_bulk_count'] ) ) );
+									?></p></div>
 			<?php endif; ?>
 			<ul>
 				<li><?php echo esc_html( class_exists( 'WooCommerce' ) ? __( 'WooCommerce: available', 'furat-woocommerce' ) : __( 'WooCommerce: missing', 'furat-woocommerce' ) ); ?></li>

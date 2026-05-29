@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\Admin;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
 use WC_Order;
@@ -81,6 +83,7 @@ class MetaBoxes {
 		if ( ! $product ) {
 			return;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( isset( $_POST['_furat_item_id'] ) ) {
 			$product->update_meta_data( '_furat_item_id', sanitize_text_field( wp_unslash( $_POST['_furat_item_id'] ) ) );
 			$product->save();

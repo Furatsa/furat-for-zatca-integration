@@ -7,6 +7,8 @@
 
 namespace FuratWooCommerce\WooCommerce;
 
+defined( "ABSPATH" ) || exit;
+
 use FuratWooCommerce\Queue\QueueManager;
 use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
