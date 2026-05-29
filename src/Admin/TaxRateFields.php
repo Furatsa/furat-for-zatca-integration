@@ -39,10 +39,10 @@ class TaxRateFields {
 				var taxConstantsLoaded = false;
 				var taxConstantsRequest = null;
 				var taxTypeLabels = {
-					S: 'التوريدات الخاضعة للضريبة',
-					E: 'التوريدات المعفاة',
-					Z: 'التوريدات الخاضعة لنسبة صفر',
-					O: 'التوريدات الغير خاضعة للضريبة'
+					S: '__S_LABEL__',
+					E: '__E_LABEL__',
+					Z: '__Z_LABEL__',
+					O: '__O_LABEL__'
 				};
 				var ratesObserver = null;
 				var ratesObserverTarget = null;
@@ -100,7 +100,7 @@ class TaxRateFields {
 				}
 
 				function buildTaxTypeOptions(selected) {
-					var options = '<option value="">' + escapeHtml('اختر نوع الضريبة') + '</option>';
+					var options = '<option value="">' + escapeHtml('__SELECT_TAX_TYPE__') + '</option>';
 					$.each(taxTypeLabels, function(value, label) {
 						var isSelected = String(value) === String(selected);
 						options += '<option value="' + escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + escapeHtml(label) + '</option>';
@@ -139,7 +139,7 @@ class TaxRateFields {
 				}
 
 				function buildExemptionOptions(taxType, selected) {
-					var options = '<option value="">' + escapeHtml('اختر سبب الإعفاء') + '</option>';
+					var options = '<option value="">' + escapeHtml('__SELECT_EXEMPTION_REASON__') + '</option>';
 					if (!taxType) {
 						if (selected) {
 							options = '<option value="' + escapeHtml(selected) + '" selected="selected">' + escapeHtml(selected) + '</option>' + options;
@@ -332,6 +332,12 @@ JS;
 
 		$script = str_replace( '__FURAT_TAX_RATE_META__', wp_json_encode( $meta ), $script );
 		$script = str_replace( '__FURAT_TAX_CONSTANTS_NONCE__', wp_create_nonce( 'furat_wc_tax_constants' ), $script );
+		$script = str_replace( '__S_LABEL__', __( 'Taxable supplies', 'furat-for-woocommerce' ), $script );
+		$script = str_replace( '__E_LABEL__', __( 'Exempt supplies', 'furat-for-woocommerce' ), $script );
+		$script = str_replace( '__Z_LABEL__', __( 'Zero-rated supplies', 'furat-for-woocommerce' ), $script );
+		$script = str_replace( '__O_LABEL__', __( 'Non-taxable supplies', 'furat-for-woocommerce' ), $script );
+		$script = str_replace( '__SELECT_TAX_TYPE__', __( 'Select tax type', 'furat-for-woocommerce' ), $script );
+		$script = str_replace( '__SELECT_EXEMPTION_REASON__', __( 'Select exemption reason', 'furat-for-woocommerce' ), $script );
 		wp_add_inline_script( 'wc-settings-tax', $script, 'before' );
 	}
 

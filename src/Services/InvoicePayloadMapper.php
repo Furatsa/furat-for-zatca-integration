@@ -21,7 +21,7 @@ class InvoicePayloadMapper {
 		$default_tax_rate        = (float) $this->settings->get( 'default_tax_rate', 15 );
 		$default_tax_type        = (string) $this->settings->get( 'default_tax_type', 'S' );
 		$default_tax_code        = (string) $this->settings->get( 'default_tax_code', 'VAT15' );
-		$default_tax_description = (string) $this->settings->get( 'default_tax_description', 'ضريبة القيمة المضافة 15%' );
+		$default_tax_description = (string) $this->settings->get( 'default_tax_description', 'VAT 15%' );
 		$items = array();
 
 		foreach ( $order->get_items( 'line_item' ) as $item ) {
@@ -167,7 +167,7 @@ class InvoicePayloadMapper {
 			'vat'              => $vat,
 			'price_before_vat' => $total_before_vat,
 			'price_after_vat'  => $total_after_vat,
-			'description'      => __( 'دفعة كاملة', 'furat-for-woocommerce' ),
+			'description'      => __( 'Full payment', 'furat-for-woocommerce' ),
 			'is_include_tax'   => 0,
 			'percentage'       => 100,
 			'total'            => $total_after_vat,

@@ -182,7 +182,7 @@ class AdminActions {
 
 	public function clear_cache(): void {
 		$this->guard( 'furat_wc_clear_cache' );
-
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type = sanitize_key( wp_unslash( $_GET['cache_type'] ?? '' ) );
 		$transients = array(
 			'tax_constants' => 'furat_wc_tax_constants',
