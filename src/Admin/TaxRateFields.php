@@ -346,14 +346,14 @@ JS;
 			return;
 		}
 
-		$current_class = ! empty( $_POST['current_class'] ) ? wp_unslash( $_POST['current_class'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$nonce         = isset( $_POST['wc_tax_nonce'] ) ? wp_unslash( $_POST['wc_tax_nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$current_class = ! empty( $_POST['current_class'] ) ? sanitize_key( wp_unslash( $_POST['current_class'] ) ) : '';
+		$nonce         = isset( $_POST['wc_tax_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['wc_tax_nonce'] ) ) : '';
 
 		if ( ! current_user_can( 'manage_woocommerce' ) || ! wp_verify_nonce( $nonce, 'wc_tax_nonce-class:' . $current_class ) ) {
 			return;
 		}
 
-		$this->pending_changes = wp_unslash( $_POST['changes'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$this->pending_changes = map_deep( wp_unslash( $_POST['changes'] ), 'sanitize_text_field' );
 
 		foreach ( $this->pending_changes as $tax_rate_id => $change ) {
 			if ( ! is_array( $change ) || ! is_numeric( $tax_rate_id ) ) {

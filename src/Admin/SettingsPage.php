@@ -182,10 +182,10 @@ class SettingsPage {
 				var taxConstantsLoaded = false;
 				var taxConstantsRequest = null;
 				var taxTypeLabels = {
-					S: '__S_LABEL__',
-					E: '__E_LABEL__',
-					Z: '__Z_LABEL__',
-					O: '__O_LABEL__'
+							S: __S_LABEL__,
+							E: __E_LABEL__,
+							Z: __Z_LABEL__,
+							O: __O_LABEL__
 				};
 
 				function escapeHtml(value) {
@@ -248,7 +248,7 @@ class SettingsPage {
 				}
 
 				function buildTaxTypeOptions(selected, availableTypes) {
-					var options = '<option value="">' + escapeHtml('__SELECT_TAX_TYPE__') + '</option>';
+							var options = '<option value="">' + escapeHtml(__SELECT_TAX_TYPE__) + '</option>';
 					var types = normalizeTaxTypes(availableTypes);
 					if (!types.length) {
 						types = Object.keys(taxTypeLabels);
@@ -299,7 +299,7 @@ class SettingsPage {
 				}
 
 				function buildTaxCodeOptions(taxType, selected) {
-					var options = '<option value="">' + escapeHtml('__SELECT_TAX_CODE__') + '</option>';
+							var options = '<option value="">' + escapeHtml(__SELECT_TAX_CODE__) + '</option>';
 					if (!taxType) {
 						if (selected) {
 							options = '<option value="' + escapeHtml(selected) + '" selected="selected">' + escapeHtml(selected) + '</option>' + options;
@@ -368,13 +368,13 @@ class SettingsPage {
 			})(jQuery);
 JS;
 
-		$script = str_replace( '__FURAT_TAX_CONSTANTS_NONCE__', wp_create_nonce( 'furat_wc_tax_constants' ), $script );
-		$script = str_replace( '__S_LABEL__', __( 'Taxable supplies', 'furat-for-woocommerce' ), $script );
-		$script = str_replace( '__E_LABEL__', __( 'Exempt supplies', 'furat-for-woocommerce' ), $script );
-		$script = str_replace( '__Z_LABEL__', __( 'Zero-rated supplies', 'furat-for-woocommerce' ), $script );
-		$script = str_replace( '__O_LABEL__', __( 'Non-taxable supplies', 'furat-for-woocommerce' ), $script );
-		$script = str_replace( '__SELECT_TAX_TYPE__', __( 'Select tax type', 'furat-for-woocommerce' ), $script );
-		$script = str_replace( '__SELECT_TAX_CODE__', __( 'Select tax code', 'furat-for-woocommerce' ), $script );
+				$script = str_replace( "'__FURAT_TAX_CONSTANTS_NONCE__'", wp_json_encode( wp_create_nonce( 'furat_wc_tax_constants' ) ), $script );
+				$script = str_replace( "'__S_LABEL__'", wp_json_encode( __( 'Taxable supplies', 'furat-for-woocommerce' ) ), $script );
+				$script = str_replace( "'__E_LABEL__'", wp_json_encode( __( 'Exempt supplies', 'furat-for-woocommerce' ) ), $script );
+				$script = str_replace( "'__Z_LABEL__'", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-woocommerce' ) ), $script );
+				$script = str_replace( "'__O_LABEL__'", wp_json_encode( __( 'Non-taxable supplies', 'furat-for-woocommerce' ) ), $script );
+				$script = str_replace( "'__SELECT_TAX_TYPE__'", wp_json_encode( __( 'Select tax type', 'furat-for-woocommerce' ) ), $script );
+				$script = str_replace( "'__SELECT_TAX_CODE__'", wp_json_encode( __( 'Select tax code', 'furat-for-woocommerce' ) ), $script );
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<script type="text/javascript">' . $script . '</script>';
 	}

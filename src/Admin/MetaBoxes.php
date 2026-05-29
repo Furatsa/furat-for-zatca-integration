@@ -65,7 +65,10 @@ class MetaBoxes {
 		<?php endif; ?>
 		<p>
 			<?php if ( $invoice_id ) : ?>
-				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( str_replace( '/api/invoicing/v1', '', $this->settings->api_base_url()) . '/invoicing/show-order/' . rawurlencode( $invoice_id ) ).'/invoices'; ?>"><?php esc_html_e( 'Open in Furat', 'furat-for-woocommerce' ); ?></a>
+				<?php
+				$furat_order_url = str_replace( '/api/invoicing/v1', '', $this->settings->api_base_url() ) . '/invoicing/show-order/' . rawurlencode( $invoice_id ) . '/invoices';
+				?>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $furat_order_url ); ?>"><?php esc_html_e( 'Open in Furat', 'furat-for-woocommerce' ); ?></a>
 			
 				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_resync_invoice&order_id=' . $order->get_id() ), 'furat_wc_resync_invoice' ) ); ?>"><?php esc_html_e( 'Re-sync invoice', 'furat-for-woocommerce' ); ?></a>
 			<?php endif; ?>
