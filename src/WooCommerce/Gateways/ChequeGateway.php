@@ -1,0 +1,17 @@
+<?php
+/**
+ * Cheque gateway with Furat field injection.
+ *
+ * @package FuratWooCommerce\WooCommerce\Gateways
+ */
+
+namespace FuratWooCommerce\WooCommerce\Gateways;
+
+class ChequeGateway extends \WC_Gateway_Cheque {
+	public function init_form_fields() {
+		parent::init_form_fields();
+
+		// Apply settings API filters so custom fields appear in REST/React screens.
+		$this->form_fields = $this->get_form_fields();
+	}
+}

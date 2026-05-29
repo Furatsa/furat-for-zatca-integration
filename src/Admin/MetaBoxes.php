@@ -1,0 +1,104 @@
+<?php
+/**
+ * Admin meta boxes.
+ *
+ * @package FuratWooCommerce\Admin
+ */
+
+namespace FuratWooCommerce\Admin;
+
+use FuratWooCommerce\SettingsRepository;
+use FuratWooCommerce\Support\Container;
+use WC_Order;
+
+class MetaBoxes {
+	private SettingsRepository $settings;
+
+	public function __construct( Container $container ) {
+		$this->settings = $container->get( SettingsRepository::class );
+	}
+
+	public function register(): void {
+		add_action( 'add_meta_boxes', array( $this, 'add_order_box' ) );
+		add_action( 'woocommerce_product_options_general_product_data', array( $this, 'product_panel' ) );
+		add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_panel' ) );
+		add_action( 'show_user_profile', array( $this, 'user_panel' ) );
+		add_action( 'edit_user_profile', array( $this, 'user_panel' ) );
+	}
+
+	public function add_order_box(): void {
+		add_meta_box( 'furat_wc_order', __( 'Furat Invoice', 'furat-woocommerce' ), array( $this, 'render_order_box' ), wc_get_page_screen_id( 'shop-order' ), 'side', 'default' );
+	}
+
+	public function render_order_box( mixed $post_or_order ): void {
+		$order = $post_or_order instanceof WC_Order ? $post_or_order : wc_get_order( $post_or_order->ID ?? 0 );
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		$invoice_id = (string) $order->get_meta( '_furat_invoice_id' );
+		$transaction_id = (string) $order->get_meta( '_furat_transaction_id' );
+		$refund_id = (string) $order->get_meta( '_furat_refund_id' );
+		$invoice_pdf = (string) $order->get_meta( '_furat_invoice_pdf' );
+		$status     = (string) $order->get_meta( '_furat_invoice_status' );
+		$error      = (string) $order->get_meta( '_furat_invoice_last_error' );
+		?>
+		<p><strong><?php esc_html_e( 'Invoice ID:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $invoice_id ?: '-' ); ?></p>
+		<p><strong><?php esc_html_e( 'Transaction ID:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $transaction_id ?: '-' ); ?></p>
+		<?php if ( $refund_id ) : ?>
+		<p><strong><?php esc_html_e( 'Refund ID:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $refund_id ?: '-' ); ?></p>
+		<?php endif; ?>
+		<p><strong><?php esc_html_e( 'Status:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $status ?: '-' ); ?></p>
+		<?php if ( $error ) : ?>
+			<p><strong><?php esc_html_e( 'Last error:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $error ); ?></p>
+		<?php endif; ?>
+		<p>
+			<?php if ( $invoice_id ) : ?>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( str_replace( '/api/invoicing/v1', '', $this->settings->api_base_url()) . '/invoicing/show-order/' . rawurlencode( $invoice_id ) ).'/invoices'; ?>"><?php esc_html_e( 'Open in Furat', 'furat-woocommerce' ); ?></a>
+			
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_resync_invoice&order_id=' . $order->get_id() ), 'furat_wc_resync_invoice' ) ); ?>"><?php esc_html_e( 'Re-sync invoice', 'furat-woocommerce' ); ?></a>
+			<?php endif; ?>
+			<?php if ( $invoice_pdf ) : ?>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $this->settings->api_base_url() . '/app/invoices/' . rawurlencode( $invoice_id ) ); ?>"><?php esc_html_e( 'e-Invoice', 'furat-woocommerce' ); ?></a>
+			<?php endif; ?>
+		</p>
+		<?php
+	}
+
+	public function product_panel(): void {
+		global $product_object;
+		if ( ! $product_object ) {
+			return;
+		}
+		echo '<div class="options_group">';
+		woocommerce_wp_text_input( array( 'id' => '_furat_item_id', 'label' => __( 'Furat item ID', 'furat-woocommerce' ), 'value' => $product_object->get_meta( '_furat_item_id' ), 'desc_tip' => true, 'description' => __( 'Stored Furat item identifier.', 'furat-woocommerce' ) ) );
+		printf( '<p class="form-field"><a class="button" href="%s">%s</a></p>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=item&id=' . $product_object->get_id() ), 'furat_wc_manual_sync' ) ), esc_html__( 'Sync with Furat', 'furat-woocommerce' ) );
+		echo '</div>';
+	}
+
+	public function save_product_panel( int $product_id ): void {
+		$product = wc_get_product( $product_id );
+		if ( ! $product ) {
+			return;
+		}
+		if ( isset( $_POST['_furat_item_id'] ) ) {
+			$product->update_meta_data( '_furat_item_id', sanitize_text_field( wp_unslash( $_POST['_furat_item_id'] ) ) );
+			$product->save();
+		}
+	}
+
+	public function user_panel( \WP_User $user ): void {
+		?>
+		<h2><?php esc_html_e( 'Furat Customer', 'furat-woocommerce' ); ?></h2>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th><?php esc_html_e( 'Furat customer ID', 'furat-woocommerce' ); ?></th>
+				<td>
+					<code><?php echo esc_html( (string) get_user_meta( $user->ID, '_furat_customer_id', true ) ?: '-' ); ?></code>
+					<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=customer&id=' . $user->ID ), 'furat_wc_manual_sync' ) ); ?>"><?php esc_html_e( 'Sync with Furat', 'furat-woocommerce' ); ?></a></p>
+				</td>
+			</tr>
+		</table>
+		<?php
+	}
+}
