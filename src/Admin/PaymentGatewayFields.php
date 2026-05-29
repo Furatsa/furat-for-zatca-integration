@@ -109,22 +109,22 @@ class PaymentGatewayFields {
 
 		$options = $this->get_payment_type_options();
 		if ( empty( $options ) ) {
-			$options = array( '' => __( 'Use default (unable to load types)', 'furat-woocommerce' ) );
+			$options = array( '' => __( 'Use default (unable to load types)', 'furat-for-woocommerce' ) );
 		}
 
 		$fields['furat_payment_type_id'] = array(
-			'title'       => __( 'Furat payment type', 'furat-woocommerce' ),
+			'title'       => __( 'Furat payment type', 'furat-for-woocommerce' ),
 			'type'        => 'select',
-			'description' => __( 'Used when syncing payments/invoices to Furat.', 'furat-woocommerce' ),
+			'description' => __( 'Used when syncing payments/invoices to Furat.', 'furat-for-woocommerce' ),
 			'desc_tip'    => true,
 			'options'     => $options,
 			'default'     => '',
 		);
 
 		$fields['furat_payment_types_cache'] = array(
-			'title'       => __( 'Payment types cache', 'furat-woocommerce' ),
+			'title'       => __( 'Payment types cache', 'furat-for-woocommerce' ),
 			'type'        => 'furat_clear_cache',
-			'description' => __( 'Clear cached payment types and reload from Furat.', 'furat-woocommerce' ),
+			'description' => __( 'Clear cached payment types and reload from Furat.', 'furat-for-woocommerce' ),
 			'desc_tip'    => false,
 		);
 
@@ -168,7 +168,7 @@ class PaymentGatewayFields {
 				<label><?php echo wp_kses_post( (string) $data['title'] ); ?></label>
 			</th>
 			<td class="forminp">
-				<a class="button" href="<?php echo esc_url( $action_url ); ?>"><?php esc_html_e( 'Clear cache', 'furat-woocommerce' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $action_url ); ?>"><?php esc_html_e( 'Clear cache', 'furat-for-woocommerce' ); ?></a>
 				<?php if ( ! empty( $data['description'] ) ) : ?>
 					<p class="description"><?php echo wp_kses_post( (string) $data['description'] ); ?></p>
 				<?php endif; ?>
@@ -180,7 +180,7 @@ class PaymentGatewayFields {
 
 	public function clear_payment_types_cache(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You are not allowed to perform this action.', 'furat-woocommerce' ) );
+			wp_die( esc_html__( 'You are not allowed to perform this action.', 'furat-for-woocommerce' ) );
 		}
 
 		check_admin_referer( 'furat_wc_clear_payment_types' );
@@ -202,7 +202,7 @@ class PaymentGatewayFields {
 
 		printf(
 			'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
-			esc_html__( 'Furat payment types cache cleared.', 'furat-woocommerce' )
+			esc_html__( 'Furat payment types cache cleared.', 'furat-for-woocommerce' )
 		);
 	}
 
@@ -250,7 +250,7 @@ class PaymentGatewayFields {
 			$list = $data;
 		}
 
-		$options = array( '' => __( 'Use default', 'furat-woocommerce' ) );
+		$options = array( '' => __( 'Use default', 'furat-for-woocommerce' ) );
 		foreach ( $list as $item ) {
 			if ( ! is_array( $item ) ) {
 				continue;
@@ -268,7 +268,7 @@ class PaymentGatewayFields {
 			}
 
 				/* translators: %s: Payment type ID */
-				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-woocommerce' ), $id );
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-for-woocommerce' ), $id );
 			$options[ $id ] = $label;
 		}
 

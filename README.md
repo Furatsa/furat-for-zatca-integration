@@ -1,4 +1,4 @@
-# Furat WooCommerce Integration
+# Furat for Zatca Integration
 
 Production-oriented WooCommerce plugin that synchronizes customers, products/items, invoices, payments, refunds, and webhook events with the Furat billing API.
 

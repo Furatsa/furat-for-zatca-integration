@@ -59,7 +59,7 @@ class Plugin {
 
 	public function boot(): void {
 		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
-		load_plugin_textdomain( 'furat-woocommerce', false, dirname( plugin_basename( FURAT_WC_FILE ) ) . '/languages' );
+		load_plugin_textdomain( 'furat-for-woocommerce', false, dirname( plugin_basename( FURAT_WC_FILE ) ) . '/languages' );
 
 		Compatibility::declare();
 		$this->maybe_install();
@@ -88,7 +88,7 @@ class Plugin {
 	public function dependency_notice(): void {
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
-			esc_html__( 'Furat WooCommerce Integration requires WooCommerce and Action Scheduler to be active.', 'furat-woocommerce' )
+			esc_html__( 'Furat WooCommerce Integration requires WooCommerce and Action Scheduler to be active.', 'furat-for-woocommerce' )
 		);
 	}
 

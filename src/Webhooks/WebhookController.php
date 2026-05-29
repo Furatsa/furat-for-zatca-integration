@@ -133,12 +133,12 @@ class WebhookController {
 		if ( '' === $value ) {
 			return false;
 		}
-
+		
 		$orders = wc_get_orders(
 			array(
 				'limit'      => 1,
-				'meta_key'   => $key,
-				'meta_value' => $value,
+				'meta_key'   => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value' => $value, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				'return'     => 'objects',
 			)
 		);

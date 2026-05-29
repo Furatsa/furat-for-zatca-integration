@@ -38,7 +38,7 @@ class AdminActions {
 
 	public function ajax_tax_constants(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to access tax constants.', 'furat-woocommerce' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to access tax constants.', 'furat-for-woocommerce' ) ), 403 );
 		}
 
 		check_ajax_referer( 'furat_wc_tax_constants', 'nonce' );
@@ -57,7 +57,7 @@ class AdminActions {
 
 		$data = $response->data();
 		if ( ! is_array( $data ) ) {
-			wp_send_json_error( array( 'message' => __( 'Invalid tax constants response.', 'furat-woocommerce' ) ), 500 );
+			wp_send_json_error( array( 'message' => __( 'Invalid tax constants response.', 'furat-for-woocommerce' ) ), 500 );
 		}
 
 		$tax_types = $data['TaxTypes'] ?? $data['taxTypes'] ?? $data['tax_types'] ?? array();
@@ -90,7 +90,7 @@ class AdminActions {
 		update_option( SettingsRepository::OPTION, $settings );
 
 		$this->logger->info( 'Furat connection test executed.', array( 'success' => $response->is_success(), 'status' => $response->status_code() ) );
-		$this->redirect_notice( $response->is_success() ? 'success' : 'error', $response->is_success() ? __( 'Furat connection succeeded.', 'furat-woocommerce' ) : $response->message() );
+		$this->redirect_notice( $response->is_success() ? 'success' : 'error', $response->is_success() ? __( 'Furat connection succeeded.', 'furat-for-woocommerce' ) : $response->message() );
 	}
 
 	public function resync_invoice(): void {
@@ -181,7 +181,7 @@ class AdminActions {
 
 	private function guard( string $nonce_action, string $capability = 'manage_woocommerce' ): void {
 		if ( ! current_user_can( $capability ) || ! check_admin_referer( $nonce_action ) ) {
-			wp_die( esc_html__( 'You are not allowed to perform this Furat action.', 'furat-woocommerce' ) );
+			wp_die( esc_html__( 'You are not allowed to perform this Furat action.', 'furat-for-woocommerce' ) );
 		}
 	}
 

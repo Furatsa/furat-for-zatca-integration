@@ -38,7 +38,7 @@ class SettingsPage {
 	 * @return array<string, string>
 	 */
 	public function add_tab( array $tabs ): array {
-		$tabs['furat'] = __( 'Furat', 'furat-woocommerce' );
+		$tabs['furat'] = __( 'Furat', 'furat-for-woocommerce' );
 		return $tabs;
 	}
 
@@ -51,7 +51,7 @@ class SettingsPage {
 			$fields  = array_intersect_key( $fields, array_flip( $allowed ) );
 		}
 		?>
-		<h2><?php esc_html_e( 'Furat Integration', 'furat-woocommerce' ); ?></h2>
+		<h2><?php esc_html_e( 'Furat Integration', 'furat-for-woocommerce' ); ?></h2>
 		<table class="form-table" role="presentation">
 			<?php foreach ( $fields as $key => $field ) : ?>
 				<tr>
@@ -62,11 +62,11 @@ class SettingsPage {
 		</table>
 		<p>
 			<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_test_connection' ), 'furat_wc_test_connection' ) ); ?>">
-				<?php esc_html_e( 'Test Connection', 'furat-woocommerce' ); ?>
+				<?php esc_html_e( 'Test Connection', 'furat-for-woocommerce' ); ?>
 			</a>
 			<?php if ( $is_connected ) : ?>
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=furat-wc-tools' ) ); ?>">
-				<?php esc_html_e( 'Furat Tools', 'furat-woocommerce' ); ?>
+				<?php esc_html_e( 'Furat Tools', 'furat-for-woocommerce' ); ?>
 			</a>
 			<?php endif; ?>
 		</p>
@@ -89,43 +89,43 @@ class SettingsPage {
 	 */
 	private function fields( array $values ): array {
 		return array(
-			'enabled'                 => array( 'label' => __( 'Enable integration', 'furat-woocommerce' ), 'type' => 'checkbox' ),
-			'api_base_url'            => array( 'label' => __( 'API Base URL', 'furat-woocommerce' ), 'type' => 'url' ),
-			'api_token'               => array( 'label' => __( 'API Key / Token', 'furat-woocommerce' ), 'type' => 'password' ),
-			'sync_mode'               => array( 'label' => __( 'Sync mode', 'furat-woocommerce' ), 'type' => 'select', 'options' => array( 'manual' => 'Manual', 'automatic' => 'Automatic' ) ),
-			'enable_customer_sync'    => array( 'label' => __( 'Enable customer sync', 'furat-woocommerce' ), 'type' => 'checkbox' ),
-			'enable_item_sync'        => array( 'label' => __( 'Enable item sync', 'furat-woocommerce' ), 'type' => 'checkbox' ),
-			'enable_invoice_sync'     => array( 'label' => __( 'Enable invoice sync', 'furat-woocommerce' ), 'type' => 'checkbox' ),
-			'enable_payment_sync'     => array( 'label' => __( 'Enable payment/refund sync', 'furat-woocommerce' ), 'type' => 'checkbox' ),
-			'webhook_secret'          => array( 'label' => __( 'Webhook secret', 'furat-woocommerce' ), 'type' => 'password' ),
-			'default_tax_rate'        => array( 'label' => __( 'Default tax rate', 'furat-woocommerce' ), 'type' => 'number' ),
+			'enabled'                 => array( 'label' => __( 'Enable integration', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
+			'api_base_url'            => array( 'label' => __( 'API Base URL', 'furat-for-woocommerce' ), 'type' => 'url' ),
+			'api_token'               => array( 'label' => __( 'API Key / Token', 'furat-for-woocommerce' ), 'type' => 'password' ),
+			'sync_mode'               => array( 'label' => __( 'Sync mode', 'furat-for-woocommerce' ), 'type' => 'select', 'options' => array( 'manual' => 'Manual', 'automatic' => 'Automatic' ) ),
+			'enable_customer_sync'    => array( 'label' => __( 'Enable customer sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
+			'enable_item_sync'        => array( 'label' => __( 'Enable item sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
+			'enable_invoice_sync'     => array( 'label' => __( 'Enable invoice sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
+			'enable_payment_sync'     => array( 'label' => __( 'Enable payment/refund sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
+			'webhook_secret'          => array( 'label' => __( 'Webhook secret', 'furat-for-woocommerce' ), 'type' => 'password' ),
+			'default_tax_rate'        => array( 'label' => __( 'Default tax rate', 'furat-for-woocommerce' ), 'type' => 'number' ),
 			'default_tax_type'        => array(
-				'label'   => __( 'Default tax type', 'furat-woocommerce' ),
+				'label'   => __( 'Default tax type', 'furat-for-woocommerce' ),
 				'type'    => 'select',
 				'options' => $this->tax_type_options(),
 			),
 			'default_tax_code'        => array(
-				'label'      => __( 'Default tax code', 'furat-woocommerce' ),
+				'label'      => __( 'Default tax code', 'furat-for-woocommerce' ),
 				'type'       => 'select',
 				'options'    => $this->tax_code_seed_options( (string) ( $values['default_tax_code'] ?? '' ) ),
 				'attributes' => array( 'data-selected' => (string) ( $values['default_tax_code'] ?? '' ) ),
 			),
-			'default_tax_description' => array( 'label' => __( 'Default tax description', 'furat-woocommerce' ), 'type' => 'text' ),
+			'default_tax_description' => array( 'label' => __( 'Default tax description', 'furat-for-woocommerce' ), 'type' => 'text' ),
 			'default_payment_type_id' => array(
-				'label'   => __( 'Default payment type', 'furat-woocommerce' ),
+				'label'   => __( 'Default payment type', 'furat-for-woocommerce' ),
 				'type'    => 'select',
 				'options' => $this->payment_type_options(),
 			),
 			'default_currency_id'     => array(
-				'label'   => __( 'Default currency', 'furat-woocommerce' ),
+				'label'   => __( 'Default currency', 'furat-for-woocommerce' ),
 				'type'    => 'select',
 				'options' => $this->currency_options(),
 			),
-			'default_delivery_days'   => array( 'label' => __( 'Default delivery days', 'furat-woocommerce' ), 'type' => 'number' ),
-			'default_due_days'        => array( 'label' => __( 'Default payment due days', 'furat-woocommerce' ), 'type' => 'number' ),
-			'invoice_webhook_url'     => array( 'label' => __( 'Invoice webhook URL', 'furat-woocommerce' ), 'type' => 'url' ),
-			'order_statuses'          => array( 'label' => __( 'Order statuses mapping', 'furat-woocommerce' ), 'type' => 'text' ),
-			'max_retry_attempts'      => array( 'label' => __( 'Max retry attempts', 'furat-woocommerce' ), 'type' => 'number' ),
+			'default_delivery_days'   => array( 'label' => __( 'Default delivery days', 'furat-for-woocommerce' ), 'type' => 'number' ),
+			'default_due_days'        => array( 'label' => __( 'Default payment due days', 'furat-for-woocommerce' ), 'type' => 'number' ),
+			'invoice_webhook_url'     => array( 'label' => __( 'Invoice webhook URL', 'furat-for-woocommerce' ), 'type' => 'url' ),
+			'order_statuses'          => array( 'label' => __( 'Order statuses mapping', 'furat-for-woocommerce' ), 'type' => 'text' ),
+			'max_retry_attempts'      => array( 'label' => __( 'Max retry attempts', 'furat-for-woocommerce' ), 'type' => 'number' ),
 		);
 	}
 
@@ -402,7 +402,7 @@ JS;
 		$response = $this->api->get( EndpointRegistry::PAYMENT_TYPES, array( 'per_page' => 100 ) );
 		if ( ! $response->is_success() ) {
 			$this->logger->warning( 'Furat payment types fetch failed (settings).', array( 'message' => $response->message() ) );
-			return array( '' => __( 'Select payment type (unable to load)', 'furat-woocommerce' ) );
+			return array( '' => __( 'Select payment type (unable to load)', 'furat-for-woocommerce' ) );
 		}
 
 		$data = $response->data();
@@ -413,7 +413,7 @@ JS;
 			$list = $data;
 		}
 
-		$options = array( '' => __( 'Select payment type', 'furat-woocommerce' ) );
+		$options = array( '' => __( 'Select payment type', 'furat-for-woocommerce' ) );
 		foreach ( $list as $item ) {
 			if ( ! is_array( $item ) ) {
 				continue;
@@ -431,7 +431,7 @@ JS;
 			}
 
 			/* translators: %s: Payment type ID */
-				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-woocommerce' ), $id );
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-for-woocommerce' ), $id );
 			$options[ $id ] = $label;
 		}
 
@@ -454,7 +454,7 @@ JS;
 		$response = $this->api->get( EndpointRegistry::CURRENCIES, array( 'per_page' => 100 ) );
 		if ( ! $response->is_success() ) {
 			$this->logger->warning( 'Furat currencies fetch failed (settings).', array( 'message' => $response->message() ) );
-			return array( '' => __( 'Select currency (unable to load)', 'furat-woocommerce' ) );
+			return array( '' => __( 'Select currency (unable to load)', 'furat-for-woocommerce' ) );
 		}
 
 		$data = $response->data();
@@ -465,7 +465,7 @@ JS;
 			$list = $data;
 		}
 
-		$options = array( '' => __( 'Select currency', 'furat-woocommerce' ) );
+		$options = array( '' => __( 'Select currency', 'furat-for-woocommerce' ) );
 		foreach ( $list as $item ) {
 			if ( ! is_array( $item ) ) {
 				continue;
@@ -483,7 +483,7 @@ JS;
 			}
 
 			/* translators: %s: Currency ID */
-				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Currency #%s', 'furat-woocommerce' ), $id );
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Currency #%s', 'furat-for-woocommerce' ), $id );
 			$options[ $id ] = $label;
 		}
 

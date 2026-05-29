@@ -29,7 +29,7 @@ class MetaBoxes {
 	}
 
 	public function add_order_box(): void {
-		add_meta_box( 'furat_wc_order', __( 'Furat Invoice', 'furat-woocommerce' ), array( $this, 'render_order_box' ), wc_get_page_screen_id( 'shop-order' ), 'side', 'default' );
+		add_meta_box( 'furat_wc_order', __( 'Furat Invoice', 'furat-for-woocommerce' ), array( $this, 'render_order_box' ), wc_get_page_screen_id( 'shop-order' ), 'side', 'default' );
 	}
 
 	public function render_order_box( mixed $post_or_order ): void {
@@ -45,23 +45,23 @@ class MetaBoxes {
 		$status     = (string) $order->get_meta( '_furat_invoice_status' );
 		$error      = (string) $order->get_meta( '_furat_invoice_last_error' );
 		?>
-		<p><strong><?php esc_html_e( 'Invoice ID:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $invoice_id ?: '-' ); ?></p>
-		<p><strong><?php esc_html_e( 'Transaction ID:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $transaction_id ?: '-' ); ?></p>
+		<p><strong><?php esc_html_e( 'Invoice ID:', 'furat-for-woocommerce' ); ?></strong> <?php echo esc_html( $invoice_id ?: '-' ); ?></p>
+		<p><strong><?php esc_html_e( 'Transaction ID:', 'furat-for-woocommerce' ); ?></strong> <?php echo esc_html( $transaction_id ?: '-' ); ?></p>
 		<?php if ( $refund_id ) : ?>
-		<p><strong><?php esc_html_e( 'Refund ID:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $refund_id ?: '-' ); ?></p>
+		<p><strong><?php esc_html_e( 'Refund ID:', 'furat-for-woocommerce' ); ?></strong> <?php echo esc_html( $refund_id ?: '-' ); ?></p>
 		<?php endif; ?>
-		<p><strong><?php esc_html_e( 'Status:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $status ?: '-' ); ?></p>
+		<p><strong><?php esc_html_e( 'Status:', 'furat-for-woocommerce' ); ?></strong> <?php echo esc_html( $status ?: '-' ); ?></p>
 		<?php if ( $error ) : ?>
-			<p><strong><?php esc_html_e( 'Last error:', 'furat-woocommerce' ); ?></strong> <?php echo esc_html( $error ); ?></p>
+			<p><strong><?php esc_html_e( 'Last error:', 'furat-for-woocommerce' ); ?></strong> <?php echo esc_html( $error ); ?></p>
 		<?php endif; ?>
 		<p>
 			<?php if ( $invoice_id ) : ?>
-				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( str_replace( '/api/invoicing/v1', '', $this->settings->api_base_url()) . '/invoicing/show-order/' . rawurlencode( $invoice_id ) ).'/invoices'; ?>"><?php esc_html_e( 'Open in Furat', 'furat-woocommerce' ); ?></a>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( str_replace( '/api/invoicing/v1', '', $this->settings->api_base_url()) . '/invoicing/show-order/' . rawurlencode( $invoice_id ) ).'/invoices'; ?>"><?php esc_html_e( 'Open in Furat', 'furat-for-woocommerce' ); ?></a>
 			
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_resync_invoice&order_id=' . $order->get_id() ), 'furat_wc_resync_invoice' ) ); ?>"><?php esc_html_e( 'Re-sync invoice', 'furat-woocommerce' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_resync_invoice&order_id=' . $order->get_id() ), 'furat_wc_resync_invoice' ) ); ?>"><?php esc_html_e( 'Re-sync invoice', 'furat-for-woocommerce' ); ?></a>
 			<?php endif; ?>
 			<?php if ( $invoice_pdf ) : ?>
-				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $this->settings->api_base_url() . '/app/invoices/' . rawurlencode( $invoice_id ) ); ?>"><?php esc_html_e( 'e-Invoice', 'furat-woocommerce' ); ?></a>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $this->settings->api_base_url() . '/app/invoices/' . rawurlencode( $invoice_id ) ); ?>"><?php esc_html_e( 'e-Invoice', 'furat-for-woocommerce' ); ?></a>
 			<?php endif; ?>
 		</p>
 		<?php
@@ -73,8 +73,8 @@ class MetaBoxes {
 			return;
 		}
 		echo '<div class="options_group">';
-		woocommerce_wp_text_input( array( 'id' => '_furat_item_id', 'label' => __( 'Furat item ID', 'furat-woocommerce' ), 'value' => $product_object->get_meta( '_furat_item_id' ), 'desc_tip' => true, 'description' => __( 'Stored Furat item identifier.', 'furat-woocommerce' ) ) );
-		printf( '<p class="form-field"><a class="button" href="%s">%s</a></p>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=item&id=' . $product_object->get_id() ), 'furat_wc_manual_sync' ) ), esc_html__( 'Sync with Furat', 'furat-woocommerce' ) );
+		woocommerce_wp_text_input( array( 'id' => '_furat_item_id', 'label' => __( 'Furat item ID', 'furat-for-woocommerce' ), 'value' => $product_object->get_meta( '_furat_item_id' ), 'desc_tip' => true, 'description' => __( 'Stored Furat item identifier.', 'furat-for-woocommerce' ) ) );
+		printf( '<p class="form-field"><a class="button" href="%s">%s</a></p>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=item&id=' . $product_object->get_id() ), 'furat_wc_manual_sync' ) ), esc_html__( 'Sync with Furat', 'furat-for-woocommerce' ) );
 		echo '</div>';
 	}
 
@@ -92,13 +92,13 @@ class MetaBoxes {
 
 	public function user_panel( \WP_User $user ): void {
 		?>
-		<h2><?php esc_html_e( 'Furat Customer', 'furat-woocommerce' ); ?></h2>
+		<h2><?php esc_html_e( 'Furat Customer', 'furat-for-woocommerce' ); ?></h2>
 		<table class="form-table" role="presentation">
 			<tr>
-				<th><?php esc_html_e( 'Furat customer ID', 'furat-woocommerce' ); ?></th>
+				<th><?php esc_html_e( 'Furat customer ID', 'furat-for-woocommerce' ); ?></th>
 				<td>
 					<code><?php echo esc_html( (string) get_user_meta( $user->ID, '_furat_customer_id', true ) ?: '-' ); ?></code>
-					<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=customer&id=' . $user->ID ), 'furat_wc_manual_sync' ) ); ?>"><?php esc_html_e( 'Sync with Furat', 'furat-woocommerce' ); ?></a></p>
+					<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=customer&id=' . $user->ID ), 'furat_wc_manual_sync' ) ); ?>"><?php esc_html_e( 'Sync with Furat', 'furat-for-woocommerce' ); ?></a></p>
 				</td>
 			</tr>
 		</table>

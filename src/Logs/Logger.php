@@ -10,7 +10,7 @@ namespace FuratWooCommerce\Logs;
 use FuratWooCommerce\SettingsRepository;
 
 class Logger {
-	private const SOURCE = 'furat-woocommerce';
+	private const SOURCE = 'furat-for-woocommerce';
 
 	public function __construct( private readonly SettingsRepository $settings ) {}
 
@@ -56,7 +56,7 @@ class Logger {
 			return;
 		}
 
-		error_log( '[furat-woocommerce] ' . $level . ': ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		error_log( '[furat-for-woocommerce] ' . $level . ': ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 	}
 }
 
