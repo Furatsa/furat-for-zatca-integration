@@ -48,13 +48,13 @@ class ToolsPage {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Furat Tools', 'furat-for-woocommerce' ); ?></h1>
 			<h2><?php esc_html_e( 'Health Check', 'furat-for-woocommerce' ); ?></h2>
-			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-							if ( isset( $_GET['furat_bulk_count'] ) ) : ?>
+			<?php $bulk_count = filter_input( INPUT_GET, 'furat_bulk_count', FILTER_VALIDATE_INT ); ?>
+			<?php if ( $bulk_count ) : ?>
 				<div class="notice notice-success"><p><?php
 									/* translators: %d: number of queued jobs */
 									// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 									/* translators: %s: Number of queued jobs */
-									echo esc_html( sprintf( __( 'Queued %d Furat jobs.', 'furat-for-woocommerce' ), absint( $_GET['furat_bulk_count'] ) ) );
+									echo esc_html( sprintf( __( 'Queued %d Furat jobs.', 'furat-for-woocommerce' ), $bulk_count ) );
 									?></p></div>
 			<?php endif; ?>
 			<ul>

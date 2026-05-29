@@ -73,12 +73,17 @@ class MetaBoxes {
 			return;
 		}
 		echo '<div class="options_group">';
+		wp_nonce_field( 'furat_save_product_panel', 'furat_product_panel_nonce' );
 		woocommerce_wp_text_input( array( 'id' => '_furat_item_id', 'label' => __( 'Furat item ID', 'furat-for-woocommerce' ), 'value' => $product_object->get_meta( '_furat_item_id' ), 'desc_tip' => true, 'description' => __( 'Stored Furat item identifier.', 'furat-for-woocommerce' ) ) );
 		printf( '<p class="form-field"><a class="button" href="%s">%s</a></p>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=item&id=' . $product_object->get_id() ), 'furat_wc_manual_sync' ) ), esc_html__( 'Sync with Furat', 'furat-for-woocommerce' ) );
 		echo '</div>';
 	}
 
 	public function save_product_panel( int $product_id ): void {
+		if ( ! isset( $_POST['furat_product_panel_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['furat_product_panel_nonce'] ) ), 'furat_save_product_panel' ) ) {
+			return;
+		}
+
 		$product = wc_get_product( $product_id );
 		if ( ! $product ) {
 			return;

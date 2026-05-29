@@ -5,6 +5,8 @@
  * Description: Synchronizes WooCommerce customers, items, invoices, payments, and refunds with the Furat billing API.
  * Version: 0.1.0
  * Author: Furat Team
+ * Tags: Tax & Invoicing, furat, zatca, invoicing, saudi arabia, tax, vat, e-invoicing, woocommerce
+ * Category: accounting, tax, invoicing
  * Text Domain: furat-for-woocommerce
  * Domain Path: /languages
  * Requires PHP: 8.2
