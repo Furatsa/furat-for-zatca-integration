@@ -17,6 +17,9 @@ use FuratWooCommerce\Services\PaymentSyncService;
 use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
 
+/**
+ * Schedules and retries background sync jobs through Action Scheduler.
+ */
 class QueueManager {
 	public const CUSTOMER_SYNC = 'furat_wc_customer_sync';
 	public const ITEM_SYNC     = 'furat_wc_item_sync';
@@ -61,6 +64,9 @@ class QueueManager {
 		$this->enqueue_unique( self::REFUND_SYNC, array( 'refund_id' => $refund_id, 'order_id' => $order_id, 'attempt' => 0 ), 'furat_payment_sync' );
 	}
 
+	/**
+	 * Queue webhook processing asynchronously so the REST endpoint can reply fast.
+	 */
 	public function enqueue_webhook( string $event, array $payload ): void {
 		as_enqueue_async_action( self::WEBHOOK, array( 'event' => $event, 'payload' => $payload ), 'furat_webhook', true );
 	}
@@ -99,6 +105,7 @@ class QueueManager {
 			return;
 		}
 
+		// Skip duplicate pending actions so repeated hooks do not create a backlog.
 		if ( function_exists( 'as_next_scheduled_action' ) && as_next_scheduled_action( $hook, $args, $group ) ) {
 			$this->logger->debug( 'Duplicate Furat action skipped.', compact( 'hook', 'args', 'group' ) );
 			return;
@@ -115,6 +122,7 @@ class QueueManager {
 			return;
 		}
 
+		// Exponential backoff keeps failures from hammering the remote API.
 		$next_attempt = $attempt + 1;
 		if ( $next_attempt >= $this->settings->max_retry_attempts() ) {
 			$this->logger->error( 'Furat action reached maximum retry attempts.', compact( 'hook', 'base_args', 'attempt' ) );

@@ -16,6 +16,9 @@ use FuratWooCommerce\Support\Container;
 use WP_REST_Request;
 use WP_REST_Response;
 
+/**
+ * Receives Furat webhooks and routes them to background handlers.
+ */
 class WebhookController {
 	private SignatureVerifier $verifier;
 	private QueueManager $queue;
@@ -34,6 +37,9 @@ class WebhookController {
 		add_action( QueueManager::WEBHOOK, array( $this, 'process_event' ), 10, 2 );
 	}
 
+	/**
+	 * Register the public webhook endpoint used by Furat.
+	 */
 	public function routes(): void {
 		register_rest_route(
 			'furat/v1',
@@ -46,6 +52,9 @@ class WebhookController {
 		);
 	}
 
+	/**
+	 * Validate the signature, capture the event, and enqueue the payload.
+	 */
 	public function receive( WP_REST_Request $request ): WP_REST_Response {
 		if ( ! $this->verifier->verify( $request ) ) {
 			$this->logger->warning( 'Rejected Furat webhook with invalid signature.' );
@@ -73,6 +82,7 @@ class WebhookController {
 	 * @param array<string, mixed> $payload Payload.
 	 */
 	public function process_event( string $event, array $payload ): void {
+		// Route each event to a dedicated handler so webhook behavior stays easy to extend.
 		match ( $event ) {
 			'invoice.updated' => $this->invoice_updated( $payload ),
 			'payment.created' => $this->payment_created( $payload ),
@@ -134,6 +144,7 @@ class WebhookController {
 			return false;
 		}
 		
+		// Look up the order by the stored Furat identifier instead of scanning the full order table.
 		$orders = wc_get_orders(
 			array(
 				'limit'      => 1,

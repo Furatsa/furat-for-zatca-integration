@@ -37,6 +37,9 @@ class AdminActions {
 		add_action( 'wp_ajax_furat_wc_tax_constants', array( $this, 'ajax_tax_constants' ) );
 	}
 
+	/**
+	 * Return cached tax constants or fetch them from Furat when needed.
+	 */
 	public function ajax_tax_constants(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'You are not allowed to access tax constants.', 'furat-for-woocommerce' ) ), 403 );
@@ -75,6 +78,9 @@ class AdminActions {
 		wp_send_json_success( $payload );
 	}
 
+	/**
+	 * Test the remote connection and persist the connection state in settings.
+	 */
 	public function test_connection(): void {
 		$this->guard( 'furat_wc_test_connection' );
 		$response = $this->api->get( EndpointRegistry::CURRENCIES );
@@ -94,6 +100,9 @@ class AdminActions {
 		$this->redirect_notice( $response->is_success() ? 'success' : 'error', $response->is_success() ? __( 'Furat connection succeeded.', 'furat-for-woocommerce' ) : $response->message() );
 	}
 
+	/**
+	 * Rebuild the invoice sync job for the selected order.
+	 */
 	public function resync_invoice(): void {
 		$this->guard( 'furat_wc_resync_invoice', 'edit_shop_orders' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -111,6 +120,9 @@ class AdminActions {
 		exit;
 	}
 
+	/**
+	 * Queue a manual sync for the selected entity type and ID.
+	 */
 	public function manual_sync(): void {
 		$this->guard( 'furat_wc_manual_sync' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -131,6 +143,9 @@ class AdminActions {
 		exit;
 	}
 
+	/**
+	 * Queue a small bulk sync batch from the admin tools page.
+	 */
 	public function bulk_sync(): void {
 		$this->guard( 'furat_wc_bulk_sync' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -162,6 +177,9 @@ class AdminActions {
 		exit;
 	}
 
+	/**
+	 * Export the sync history table as a CSV download.
+	 */
 	public function export_history(): void {
 		$this->guard( 'furat_wc_export_history' );
 		global $wpdb;

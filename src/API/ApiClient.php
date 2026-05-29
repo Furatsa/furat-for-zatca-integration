@@ -11,6 +11,9 @@ use FuratWooCommerce\Logs\Logger;
 use FuratWooCommerce\SettingsRepository;
 use WP_Error;
 
+/**
+ * Lightweight HTTP client for the Furat API.
+ */
 class ApiClient {
 	public function __construct(
 		private readonly SettingsRepository $settings,
@@ -43,11 +46,13 @@ class ApiClient {
 	 * @param array<string, mixed> $query Query.
 	 */
 	public function request( string $method, string $path, array $body = array(), array $query = array() ): ApiResponse {
+		// Build the final URL first so request logging always reflects the real target.
 		$url = $this->settings->api_base_url() . '/' . ltrim( $path, '/' );
 		if ( $query ) {
 			$url = add_query_arg( $query, $url );
 		}
 
+		// Send Bearer-authenticated JSON requests unless the caller is doing a GET.
 		$headers = array(
 			'Accept'        => 'application/json',
 			'Authorization' => 'Bearer ' . $this->settings->api_token(),
@@ -66,12 +71,14 @@ class ApiClient {
 
 		$this->logger->debug( 'Furat API request.', array( 'method' => $method, 'url' => $url, 'body' => $body ) );
 
+		// Transport errors are returned as a failed ApiResponse so callers can handle them uniformly.
 		$response = wp_remote_request( $url, $args );
 		if ( $response instanceof WP_Error ) {
 			$this->logger->error( 'Furat API transport error.', array( 'error' => $response->get_error_message(), 'url' => $url ) );
 			return new ApiResponse( false, 0, null, $response->get_error_message() );
 		}
 
+		// Normalize the response payload once so downstream services work with a consistent shape.
 		$status  = (int) wp_remote_retrieve_response_code( $response );
 		$raw     = (string) wp_remote_retrieve_body( $response );
 		$headers = wp_remote_retrieve_headers( $response );
@@ -91,10 +98,11 @@ class ApiClient {
 
 	/**
 	 * @param mixed $data Parsed data.
+	 * @return string Human-readable error message when the API did not provide one.
 	 */
 	private function extract_message( mixed $data, int $status ): string {
 		if ( is_array( $data ) && isset( $data['message'] ) ) {
-			return (string) json_encode($data);
+			return (string) json_encode( $data );
 		}
 
 		return match ( $status ) {

@@ -9,7 +9,13 @@ namespace FuratWooCommerce\WooCommerce;
 
 defined( "ABSPATH" ) || exit;
 
+/**
+ * Declares WooCommerce feature compatibility for the plugin.
+ */
 class Compatibility {
+	/**
+	 * Register compatibility declarations as soon as WooCommerce initializes.
+	 */
 	public static function declare(): void {
 		add_action(
 			'before_woocommerce_init',

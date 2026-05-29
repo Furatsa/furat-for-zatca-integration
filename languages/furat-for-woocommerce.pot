@@ -1,0 +1,454 @@
+# Copyright (C) 2026 Furat Team
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Furat for Zatca Integration 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/furat-for-woocommerce\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-05-29T19:06:40+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.6.0\n"
+"X-Domain: furat-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+msgid "Furat for Zatca Integration"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://furat.sa/furat-for-woocommerce"
+msgstr ""
+
+#. Description of the plugin
+msgid "Synchronizes WooCommerce customers, items, invoices, payments, and refunds with the Furat billing API."
+msgstr ""
+
+#. Author of the plugin
+msgid "Furat Team"
+msgstr ""
+
+#: furat-for-woocommerce.php:35
+msgid "Furat WooCommerce Integration requires PHP 8.2 or newer."
+msgstr ""
+
+#: src/Admin/AdminActions.php:42
+msgid "You are not allowed to access tax constants."
+msgstr ""
+
+#: src/Admin/AdminActions.php:61
+msgid "Invalid tax constants response."
+msgstr ""
+
+#: src/Admin/AdminActions.php:94
+msgid "Furat connection succeeded."
+msgstr ""
+
+#. translators: %s: Cache type name (e.g. tax constants).
+#: src/Admin/AdminActions.php:197
+msgid "Furat %s cache cleared successfully."
+msgstr ""
+
+#: src/Admin/AdminActions.php:213
+msgid "You are not allowed to perform this Furat action."
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:32
+msgid "Furat Invoice"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:48
+msgid "Invoice ID:"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:49
+msgid "Transaction ID:"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:51
+msgid "Refund ID:"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:53
+msgid "Status:"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:55
+msgid "Last error:"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:59
+msgid "Open in Furat"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:61
+msgid "Re-sync invoice"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:64
+msgid "e-Invoice"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:77
+msgid "Furat item ID"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:77
+msgid "Stored Furat item identifier."
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:78
+#: src/Admin/MetaBoxes.php:106
+msgid "Sync with Furat"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:100
+msgid "Furat Customer"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:103
+msgid "Furat customer ID"
+msgstr ""
+
+#: src/Admin/PaymentGatewayFields.php:109
+msgid "Use default (unable to load types)"
+msgstr ""
+
+#: src/Admin/PaymentGatewayFields.php:113
+msgid "Furat payment type"
+msgstr ""
+
+#: src/Admin/PaymentGatewayFields.php:115
+msgid "Used when syncing payments/invoices to Furat."
+msgstr ""
+
+#: src/Admin/PaymentGatewayFields.php:176
+msgid "Use default"
+msgstr ""
+
+#. translators: %s: Payment type ID
+#: src/Admin/PaymentGatewayFields.php:194
+#: src/Admin/SettingsPage.php:441
+msgid "Payment type #%s"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:41
+msgid "Furat"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:54
+msgid "Furat Integration"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:65
+msgid "Test Connection"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:69
+#: src/Admin/ToolsPage.php:31
+#: src/Admin/ToolsPage.php:49
+msgid "Furat Tools"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:93
+msgid "Enable integration"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:94
+msgid "API Base URL"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:95
+msgid "API Key / Token"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:96
+msgid "Sync mode"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:97
+msgid "Enable customer sync"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:98
+msgid "Enable item sync"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:99
+msgid "Enable invoice sync"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:100
+msgid "Enable payment/refund sync"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:101
+msgid "Webhook secret"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:102
+msgid "Default tax rate"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:104
+msgid "Default tax type"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:109
+msgid "Default tax code"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:114
+msgid "Default tax description"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:116
+msgid "Default payment type"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:121
+msgid "Default currency"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:125
+msgid "Default delivery days"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:126
+msgid "Default payment due days"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:127
+msgid "Invoice webhook URL"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:128
+msgid "Order statuses mapping"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:129
+msgid "Max retry attempts"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:372
+#: src/Admin/SettingsPage.php:385
+#: src/Admin/TaxRateFields.php:335
+msgid "Taxable supplies"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:373
+#: src/Admin/SettingsPage.php:386
+#: src/Admin/TaxRateFields.php:336
+msgid "Exempt supplies"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:374
+#: src/Admin/SettingsPage.php:387
+#: src/Admin/TaxRateFields.php:337
+msgid "Zero-rated supplies"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:375
+#: src/Admin/SettingsPage.php:388
+#: src/Admin/TaxRateFields.php:338
+msgid "Non-taxable supplies"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:376
+#: src/Admin/SettingsPage.php:384
+#: src/Admin/TaxRateFields.php:339
+msgid "Select tax type"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:377
+#: src/Admin/SettingsPage.php:393
+msgid "Select tax code"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:412
+msgid "Select payment type (unable to load)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:423
+msgid "Select payment type"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:464
+msgid "Select currency (unable to load)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:475
+msgid "Select currency"
+msgstr ""
+
+#. translators: %s: Currency ID
+#: src/Admin/SettingsPage.php:493
+msgid "Currency #%s"
+msgstr ""
+
+#: src/Admin/TaxRateFields.php:340
+msgid "Select exemption reason"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:50
+msgid "Health Check"
+msgstr ""
+
+#. translators: %s: Number of queued jobs
+#: src/Admin/ToolsPage.php:57
+msgid "Queued %d Furat jobs."
+msgstr ""
+
+#: src/Admin/ToolsPage.php:61
+msgid "WooCommerce: available"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:61
+msgid "WooCommerce: missing"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:62
+msgid "Action Scheduler: available"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:62
+msgid "Action Scheduler: missing"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:63
+msgid "API token: configured"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:63
+msgid "API token: missing"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:64
+msgid "Webhook secret: configured"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:64
+msgid "Webhook secret: missing"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:67
+msgid "Bulk Sync"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:69
+msgid "Customers"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:69
+msgid "Products"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:69
+msgid "Orders / Invoices"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:69
+msgid "Payments"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:72
+msgid "Export history"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:74
+msgid "Cache Management"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:76
+msgid "Clear Tax Constants Cache"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:77
+msgid "Clear Currencies Cache"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:78
+msgid "Clear Payment Types Cache"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:80
+msgid "Sync History"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:82
+msgid "Failed Jobs"
+msgstr ""
+
+#: src/Admin/ToolsPage.php:94
+msgid "No rows found."
+msgstr ""
+
+#: src/API/ApiClient.php:101
+msgid "Unauthenticated Furat API request."
+msgstr ""
+
+#: src/API/ApiClient.php:102
+msgid "Furat API access is forbidden."
+msgstr ""
+
+#: src/API/ApiClient.php:103
+msgid "Furat API resource was not found."
+msgstr ""
+
+#: src/API/ApiClient.php:104
+msgid "Furat API validation failed."
+msgstr ""
+
+#: src/API/ApiClient.php:105
+msgid "Furat API rate limit reached."
+msgstr ""
+
+#: src/API/ApiClient.php:106
+msgid "Furat API internal server error."
+msgstr ""
+
+#: src/Plugin.php:91
+msgid "Furat WooCommerce Integration requires WooCommerce and Action Scheduler to be active."
+msgstr ""
+
+#: src/Services/InvoicePayloadMapper.php:65
+msgid "Shipping"
+msgstr ""
+
+#: src/Services/InvoicePayloadMapper.php:170
+msgid "Full payment"
+msgstr ""
+
+#: src/Services/InvoiceSyncService.php:58
+msgid "No Furat item IDs are available for this invoice."
+msgstr ""
+
+#: src/WooCommerce/Hooks.php:89
+msgid "Billing Type"
+msgstr ""
+
+#: src/WooCommerce/Hooks.php:93
+msgid "Simplified Invoice"
+msgstr ""
+
+#: src/WooCommerce/Hooks.php:97
+msgid "Tax Invoice"
+msgstr ""
+
+#: src/WooCommerce/Hooks.php:103
+msgid "Tax Identification Number"
+msgstr ""
+
+#: src/WooCommerce/Hooks.php:108
+msgid "Unified Commercial Registration Number"
+msgstr ""
+
+#: src/WooCommerce/Hooks.php:140
+msgid "The tax identification number must contain 15 digits, start with 3, and end with 3."
+msgstr ""
+
+#: src/WooCommerce/Hooks.php:145
+msgid "The unified commercial registration number must contain 10 digits and start with 7."
+msgstr ""

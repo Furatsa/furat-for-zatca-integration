@@ -7,19 +7,27 @@
 
 namespace FuratWooCommerce\Database;
 
+/**
+ * Creates and upgrades the plugin database schema.
+ */
 class Installer {
 	public const DB_VERSION = '0.1.1';
 
+	/**
+	 * Create or update the custom tables used by sync history and tax metadata.
+	 */
 	public function install(): void {
 		global $wpdb;
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
+		// Keep table names centralized so every schema change targets the same prefix.
 		$charset_collate = $wpdb->get_charset_collate();
 		$history_table   = $wpdb->prefix . 'furat_wc_sync_history';
 		$failed_table    = $wpdb->prefix . 'furat_wc_failed_jobs';
 		$tax_meta_table  = $wpdb->prefix . 'furat_wc_tax_rate_meta';
 
+		// Store the sync history records that power admin troubleshooting.
 		dbDelta(
 			"CREATE TABLE {$history_table} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -39,6 +47,7 @@ class Installer {
 			) {$charset_collate};"
 		);
 
+		// Store failed attempts separately so they can be retried or audited later.
 		dbDelta(
 			"CREATE TABLE {$failed_table} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -58,6 +67,7 @@ class Installer {
 			) {$charset_collate};"
 		);
 
+		// Cache tax-rate metadata locally instead of recalculating it on every request.
 		dbDelta(
 			"CREATE TABLE {$tax_meta_table} (
 				tax_rate_id bigint(20) unsigned NOT NULL,

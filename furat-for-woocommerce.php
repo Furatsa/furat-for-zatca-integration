@@ -21,6 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Shared plugin constants used across the bootstrap and runtime classes.
 define( 'FURAT_WC_VERSION', '0.1.0' );
 define( 'FURAT_WC_FILE', __FILE__ );
 define( 'FURAT_WC_PATH', __DIR__ . '/' );
@@ -39,11 +40,13 @@ if ( PHP_VERSION_ID < 80200 ) {
 	return;
 }
 
+// Prefer Composer's autoloader when it is available.
 $furat_wc_autoload = FURAT_WC_PATH . 'vendor/autoload.php';
 
 if ( file_exists( $furat_wc_autoload ) ) {
 	require_once $furat_wc_autoload;
 } else {
+	// Fall back to the plugin's PSR-4 style autoloader in development installs.
 	spl_autoload_register(
 		static function ( string $class ): void {
 			$prefix = 'FuratWooCommerce\\';
@@ -61,6 +64,7 @@ if ( file_exists( $furat_wc_autoload ) ) {
 	);
 }
 
+// Register lifecycle hooks before the plugin boots on `plugins_loaded`.
 register_activation_hook( __FILE__, array( FuratWooCommerce\Plugin::class, 'activate' ) );
 register_deactivation_hook( __FILE__, array( FuratWooCommerce\Plugin::class, 'deactivate' ) );
 

@@ -20,6 +20,9 @@ class MetaBoxes {
 		$this->settings = $container->get( SettingsRepository::class );
 	}
 
+	/**
+	 * Register the order, product, and customer admin panels.
+	 */
 	public function register(): void {
 		add_action( 'add_meta_boxes', array( $this, 'add_order_box' ) );
 		add_action( 'woocommerce_product_options_general_product_data', array( $this, 'product_panel' ) );
@@ -28,10 +31,16 @@ class MetaBoxes {
 		add_action( 'edit_user_profile', array( $this, 'user_panel' ) );
 	}
 
+	/**
+	 * Add the order sidebar box that shows Furat invoice state.
+	 */
 	public function add_order_box(): void {
 		add_meta_box( 'furat_wc_order', __( 'Furat Invoice', 'furat-for-woocommerce' ), array( $this, 'render_order_box' ), wc_get_page_screen_id( 'shop-order' ), 'side', 'default' );
 	}
 
+	/**
+	 * Render the Furat invoice summary for the current order.
+	 */
 	public function render_order_box( mixed $post_or_order ): void {
 		$order = $post_or_order instanceof WC_Order ? $post_or_order : wc_get_order( $post_or_order->ID ?? 0 );
 		if ( ! $order instanceof WC_Order ) {
@@ -67,6 +76,9 @@ class MetaBoxes {
 		<?php
 	}
 
+	/**
+	 * Show the Furat item mapping field on the product edit screen.
+	 */
 	public function product_panel(): void {
 		global $product_object;
 		if ( ! $product_object ) {
@@ -79,6 +91,9 @@ class MetaBoxes {
 		echo '</div>';
 	}
 
+	/**
+	 * Persist the custom Furat item ID when the product is saved.
+	 */
 	public function save_product_panel( int $product_id ): void {
 		if ( ! isset( $_POST['furat_product_panel_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['furat_product_panel_nonce'] ) ), 'furat_save_product_panel' ) ) {
 			return;
@@ -95,6 +110,9 @@ class MetaBoxes {
 		}
 	}
 
+	/**
+	 * Display the stored customer mapping on the user profile page.
+	 */
 	public function user_panel( \WP_User $user ): void {
 		?>
 		<h2><?php esc_html_e( 'Furat Customer', 'furat-for-woocommerce' ); ?></h2>

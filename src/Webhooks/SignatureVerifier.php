@@ -10,9 +10,18 @@ namespace FuratWooCommerce\Webhooks;
 use FuratWooCommerce\SettingsRepository;
 use WP_REST_Request;
 
+/**
+ * Validates inbound webhook signatures from Furat.
+ */
 class SignatureVerifier {
 	public function __construct( private readonly SettingsRepository $settings ) {}
 
+	/**
+	 * Verify the request body against the configured webhook secret.
+	 *
+	 * The verifier supports the custom Furat header and a GitHub-style fallback
+	 * header so local integrations can be tested more easily.
+	 */
 	public function verify( WP_REST_Request $request ): bool {
 		$secret = $this->settings->webhook_secret();
 		if ( '' === $secret ) {

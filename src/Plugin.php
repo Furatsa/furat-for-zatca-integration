@@ -29,6 +29,7 @@ use FuratWooCommerce\Support\Container;
 use FuratWooCommerce\Webhooks\SignatureVerifier;
 use FuratWooCommerce\Webhooks\WebhookController;
 use FuratWooCommerce\WooCommerce\Compatibility;
+use FuratWooCommerce\WooCommerce\CheckoutFields;
 use FuratWooCommerce\WooCommerce\Hooks;
 
 class Plugin {
@@ -78,6 +79,7 @@ class Plugin {
 		$this->container->get( PaymentGatewayFields::class )->register();
 		$this->container->get( QueueManager::class )->register();
 		$this->container->get( Hooks::class )->register();
+		$this->container->get( CheckoutFields::class )->register();
 		$this->container->get( WebhookController::class )->register();
 	}
 
@@ -128,5 +130,6 @@ class Plugin {
 		$c->set( Hooks::class, fn ( Container $c ) => new Hooks( $c ) );
 		$c->set( SignatureVerifier::class, fn ( Container $c ) => new SignatureVerifier( $c->get( SettingsRepository::class ) ) );
 		$c->set( WebhookController::class, fn ( Container $c ) => new WebhookController( $c ) );
+		$c->set( CheckoutFields::class, fn ( Container $c ) => new CheckoutFields( $c ) );
 	}
 }
