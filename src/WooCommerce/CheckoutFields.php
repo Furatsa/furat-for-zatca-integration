@@ -18,11 +18,25 @@ class CheckoutFields {
 	public function register(): void {
 		// Support WooCommerce Checkout Blocks.
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'save_invoice_type_fields' ), 10, 2 );
+		// Set default value for invoice type field in Checkout Blocks.
 		if ( function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
+			add_filter( 'woocommerce_get_default_value_for_furat/invoice_type', array( $this, 'get_default_invoice_type_value' ), 10, 3 );
 			$this->register_blocks_checkout_fields();
 		}
 		// Add JavaScript for conditional display.
 		add_action( 'wp_footer', array( $this, 'add_checkout_script' ) );
+	}
+
+	/**
+	 * Return the default invoice type for Checkout Blocks.
+	 *
+	 * @param mixed  $value    Current default value.
+	 * @param string $group    Field group.
+	 * @param mixed  $wc_object Customer or order object.
+	 * @return string
+	 */
+	public function get_default_invoice_type_value( mixed $value, string $group, mixed $wc_object ): string {
+		return is_string( $value ) && '' !== $value ? $value : 'simplified';
 	}
 
 	/**
