@@ -55,7 +55,7 @@ class CheckoutFields {
 		$validation_errors = $this->validate_invoice_type_values( $additional_fields, $request['billing_address']['company'] );
 
 		if ( $validation_errors->has_errors() ) {
-			throw new \Exception( implode( '<br>', $validation_errors->get_error_messages() ) );
+			throw new \Exception( wp_kses_post( implode( '<br>', $validation_errors->get_error_messages() ) ) );
 		}
 
 		$this->persist_invoice_type_values( $order, $additional_fields );

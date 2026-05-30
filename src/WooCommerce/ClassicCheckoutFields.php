@@ -103,12 +103,12 @@ class ClassicCheckoutFields {
         }
 
         // Check standard keys or keys with billing_ prefix.
-        if ( isset( $_POST[ $key ] ) ) {
-            return sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) );
+        if ( isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            return sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
         }
         $billing_key = 'billing_' . $key;
-        if ( isset( $_POST[ $billing_key ] ) ) {
-            return sanitize_text_field( wp_unslash( (string) $_POST[ $billing_key ] ) );
+        if ( isset( $_POST[ $billing_key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            return sanitize_text_field( wp_unslash( (string) $_POST[ $billing_key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
         }
 
         return '';

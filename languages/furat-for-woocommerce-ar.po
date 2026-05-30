@@ -188,7 +188,7 @@ msgstr "تفعيل مزامنة المدفوعات/الاستردادات"
 
 #: src/Admin/SettingsPage.php:128
 msgid "Webhook secret"
-msgstr "سر الويب هوك (Webhook Secret)"
+msgstr "كلمة سر الويب هوك (Webhook Secret)"
 
 #: src/Admin/SettingsPage.php:129
 msgid "Default tax rate"
@@ -329,11 +329,11 @@ msgstr "توكن API: مفقود"
 
 #: src/Admin/ToolsPage.php:83
 msgid "Webhook secret: configured"
-msgstr "سر الويب هوك: تم ضبطه"
+msgstr "كلمة سر الويب هوك: تم ضبطه"
 
 #: src/Admin/ToolsPage.php:83
 msgid "Webhook secret: missing"
-msgstr "سر الويب هوك: مفقود"
+msgstr "كلمة سر الويب هوك: مفقود"
 
 #: src/Admin/ToolsPage.php:86
 msgid "Bulk Sync"

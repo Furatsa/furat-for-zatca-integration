@@ -108,6 +108,7 @@ class InvoicePayloadMapper {
 			$reason_code = (string) $coupon_item->get_code();
 
 			// Use a translatable label including the coupon code.
+			/* translators: %s: coupon code */
 			$reason = sprintf( __( 'Coupon: %s', 'furat-for-woocommerce' ), $reason_code );
 
 			$discounts_charges[] = array(
