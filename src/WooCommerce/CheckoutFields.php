@@ -9,9 +9,6 @@ namespace FuratWooCommerce\WooCommerce;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\Support\Container;
-use FuratWooCommerce\SettingsRepository;
-
 class CheckoutFields {
 	
 	// Register all checkout field hooks and validations.

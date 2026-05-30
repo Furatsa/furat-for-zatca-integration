@@ -2,19 +2,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Furat for Zatca Integration 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/furat-for-woocommerce\n"
-"Last-Translator: \n"
+"Last-Translator: Ibrahim Abotaleb <admin@mrkindy.com>\n"
 "Language-Team: Arabic\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 "X-Generator: WP-CLI 2.6.0\n"
 "X-Domain: furat-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 msgid "Furat for Zatca Integration"
-msgstr "إضافة فرات للربط مع هيئة الزكاة والضريبة"
+msgstr "فرات للربط مع زاتكا"
 
 #. Plugin URI of the plugin
 msgid "https://furat.sa/furat-for-woocommerce"
@@ -22,416 +22,480 @@ msgstr "https://furat.sa/furat-for-woocommerce"
 
 #. Description of the plugin
 msgid "Synchronizes WooCommerce customers, items, invoices, payments, and refunds with the Furat billing API."
-msgstr "مزامنة عملاء ومنتجات وفواتير ومدفوعات واستردادات ووكومرس مع واجهة برمجة تطبيقات فرات للفوترة."
+msgstr "مزامنة عملاء ووكومرس، الأصناف، الفواتير، المدفوعات، والاستردادات مع واجهة برمجة تطبيقات فرات للفوترة."
 
 #. Author of the plugin
 msgid "Furat Team"
 msgstr "فريق فرات"
 
-#: furat-for-woocommerce.php:35
+#: furat-for-woocommerce.php:41
 msgid "Furat WooCommerce Integration requires PHP 8.2 or newer."
 msgstr "يتطلب تكامل فرات مع ووكومرس إصدار PHP 8.2 أو أحدث."
 
-#: src/Admin/AdminActions.php:42
+#: src/Admin/AdminActions.php:62
 msgid "You are not allowed to access tax constants."
-msgstr "غير مسموح لك بالوصول إلى ثوابت الضرائب."
+msgstr "غير مسموح لك بالوصول إلى ثوابت الضريبة."
 
-#: src/Admin/AdminActions.php:61
+#: src/Admin/AdminActions.php:81
 msgid "Invalid tax constants response."
-msgstr "استجابة ثوابت الضرائب غير صالحة."
+msgstr "استجابة ثوابت الضريبة غير صالحة."
 
-#: src/Admin/AdminActions.php:94
+#: src/Admin/AdminActions.php:119
 msgid "Furat connection succeeded."
-msgstr "تم الاتصال بفرات بنجاح."
+msgstr "نجح الاتصال بنظام فرات."
 
 #. translators: %s: Cache type name (e.g. tax constants).
-#: src/Admin/AdminActions.php:197
+#: src/Admin/AdminActions.php:234
 msgid "Furat %s cache cleared successfully."
 msgstr "تم مسح ذاكرة التخزين المؤقت لـ %s في فرات بنجاح."
 
-#: src/Admin/AdminActions.php:213
+#: src/Admin/AdminActions.php:250
 msgid "You are not allowed to perform this Furat action."
-msgstr "غير مسموح لك بتنفيذ هذا الإجراء في فرات."
+msgstr "غير مسموح لك بتنفيذ إجراء فرات هذا."
 
-#: src/Admin/MetaBoxes.php:32
+#: src/Admin/MetaBoxes.php:45
 msgid "Furat Invoice"
 msgstr "فاتورة فرات"
 
-#: src/Admin/MetaBoxes.php:48
+#: src/Admin/MetaBoxes.php:67
 msgid "Invoice ID:"
 msgstr "رقم الفاتورة:"
 
-#: src/Admin/MetaBoxes.php:49
+#: src/Admin/MetaBoxes.php:68
 msgid "Transaction ID:"
 msgstr "رقم العملية:"
 
-#: src/Admin/MetaBoxes.php:51
+#: src/Admin/MetaBoxes.php:70
 msgid "Refund ID:"
 msgstr "رقم الاسترداد:"
 
-#: src/Admin/MetaBoxes.php:53
+#: src/Admin/MetaBoxes.php:72
 msgid "Status:"
 msgstr "الحالة:"
 
-#: src/Admin/MetaBoxes.php:55
+#: src/Admin/MetaBoxes.php:74
 msgid "Last error:"
 msgstr "آخر خطأ:"
 
-#: src/Admin/MetaBoxes.php:59
+#: src/Admin/MetaBoxes.php:81
 msgid "Open in Furat"
 msgstr "فتح في فرات"
 
-#: src/Admin/MetaBoxes.php:61
+#: src/Admin/MetaBoxes.php:83
 msgid "Re-sync invoice"
 msgstr "إعادة مزامنة الفاتورة"
 
-#: src/Admin/MetaBoxes.php:64
+#: src/Admin/MetaBoxes.php:86
 msgid "e-Invoice"
-msgstr "فاتورة إلكترونية"
+msgstr "الفاتورة الإلكترونية"
 
-#: src/Admin/MetaBoxes.php:77
+#: src/Admin/MetaBoxes.php:104
 msgid "Furat item ID"
-msgstr "معرف المنتج في فرات"
+msgstr "معرف الصنف في فرات"
 
-#: src/Admin/MetaBoxes.php:77
+#: src/Admin/MetaBoxes.php:104
 msgid "Stored Furat item identifier."
-msgstr "معرف منتج فرات المخزن."
+msgstr "معرف الصنف المخزن في فرات."
 
-#: src/Admin/MetaBoxes.php:78 src/Admin/MetaBoxes.php:106
+#: src/Admin/MetaBoxes.php:105
+#: src/Admin/MetaBoxes.php:145
 msgid "Sync with Furat"
 msgstr "مزامنة مع فرات"
 
-#: src/Admin/MetaBoxes.php:100
+#: src/Admin/MetaBoxes.php:139
 msgid "Furat Customer"
 msgstr "عميل فرات"
 
-#: src/Admin/MetaBoxes.php:103
+#: src/Admin/MetaBoxes.php:142
 msgid "Furat customer ID"
 msgstr "معرف العميل في فرات"
 
-#: src/Admin/PaymentGatewayFields.php:109
+#: src/Admin/PaymentGatewayFields.php:136
 msgid "Use default (unable to load types)"
 msgstr "استخدام الافتراضي (تعذر تحميل الأنواع)"
 
-#: src/Admin/PaymentGatewayFields.php:113
+#: src/Admin/PaymentGatewayFields.php:140
 msgid "Furat payment type"
 msgstr "نوع الدفع في فرات"
 
-#: src/Admin/PaymentGatewayFields.php:115
+#: src/Admin/PaymentGatewayFields.php:142
 msgid "Used when syncing payments/invoices to Furat."
 msgstr "يستخدم عند مزامنة المدفوعات/الفواتير مع فرات."
 
-#: src/Admin/PaymentGatewayFields.php:176
+#: src/Admin/PaymentGatewayFields.php:208
 msgid "Use default"
 msgstr "استخدام الافتراضي"
 
 #. translators: %s: Payment type ID
-#: src/Admin/PaymentGatewayFields.php:194 src/Admin/SettingsPage.php:441
+#: src/Admin/PaymentGatewayFields.php:226
+#: src/Admin/SettingsPage.php:480
 msgid "Payment type #%s"
-msgstr "نوع الدفع #%s"
+msgstr "نوع الدفع رقم %s"
 
-#: src/Admin/SettingsPage.php:41
+#: src/Admin/SettingsPage.php:55
 msgid "Furat"
 msgstr "فرات"
 
-#: src/Admin/SettingsPage.php:54
+#: src/Admin/SettingsPage.php:73
 msgid "Furat Integration"
 msgstr "تكامل فرات"
 
-#: src/Admin/SettingsPage.php:65
+#: src/Admin/SettingsPage.php:84
 msgid "Test Connection"
 msgstr "اختبار الاتصال"
 
-#: src/Admin/SettingsPage.php:69 src/Admin/ToolsPage.php:31 src/Admin/ToolsPage.php:49
+#: src/Admin/SettingsPage.php:88
+#: src/Admin/ToolsPage.php:40
+#: src/Admin/ToolsPage.php:68
 msgid "Furat Tools"
 msgstr "أدوات فرات"
 
-#: src/Admin/SettingsPage.php:93
+#: src/Admin/SettingsPage.php:119
 msgid "Enable integration"
 msgstr "تفعيل التكامل"
 
-#: src/Admin/SettingsPage.php:94
+#: src/Admin/SettingsPage.php:120
 msgid "API Base URL"
 msgstr "رابط API الأساسي"
 
-#: src/Admin/SettingsPage.php:95
+#: src/Admin/SettingsPage.php:121
 msgid "API Key / Token"
 msgstr "مفتاح / توكن API"
 
-#: src/Admin/SettingsPage.php:96
+#: src/Admin/SettingsPage.php:122
 msgid "Sync mode"
 msgstr "وضع المزامنة"
 
-#: src/Admin/SettingsPage.php:97
+#: src/Admin/SettingsPage.php:123
+msgid "Enable debug mode"
+msgstr "تفعيل وضع التصحيح (Debug)"
+
+#: src/Admin/SettingsPage.php:124
 msgid "Enable customer sync"
 msgstr "تفعيل مزامنة العملاء"
 
-#: src/Admin/SettingsPage.php:98
+#: src/Admin/SettingsPage.php:125
 msgid "Enable item sync"
-msgstr "تفعيل مزامنة المنتجات"
+msgstr "تفعيل مزامنة الأصناف"
 
-#: src/Admin/SettingsPage.php:99
+#: src/Admin/SettingsPage.php:126
 msgid "Enable invoice sync"
 msgstr "تفعيل مزامنة الفواتير"
 
-#: src/Admin/SettingsPage.php:100
+#: src/Admin/SettingsPage.php:127
 msgid "Enable payment/refund sync"
 msgstr "تفعيل مزامنة المدفوعات/الاستردادات"
 
-#: src/Admin/SettingsPage.php:101
+#: src/Admin/SettingsPage.php:128
 msgid "Webhook secret"
-msgstr "سر الويب هوك"
+msgstr "سر الويب هوك (Webhook Secret)"
 
-#: src/Admin/SettingsPage.php:102
+#: src/Admin/SettingsPage.php:129
 msgid "Default tax rate"
 msgstr "نسبة الضريبة الافتراضية"
 
-#: src/Admin/SettingsPage.php:104
+#: src/Admin/SettingsPage.php:131
 msgid "Default tax type"
 msgstr "نوع الضريبة الافتراضي"
 
-#: src/Admin/SettingsPage.php:109
+#: src/Admin/SettingsPage.php:136
 msgid "Default tax code"
 msgstr "كود الضريبة الافتراضي"
 
-#: src/Admin/SettingsPage.php:114
+#: src/Admin/SettingsPage.php:141
 msgid "Default tax description"
 msgstr "وصف الضريبة الافتراضي"
 
-#: src/Admin/SettingsPage.php:116
+#: src/Admin/SettingsPage.php:143
 msgid "Default payment type"
 msgstr "نوع الدفع الافتراضي"
 
-#: src/Admin/SettingsPage.php:121
+#: src/Admin/SettingsPage.php:148
 msgid "Default currency"
 msgstr "العملة الافتراضية"
 
-#: src/Admin/SettingsPage.php:125
+#: src/Admin/SettingsPage.php:152
 msgid "Default delivery days"
 msgstr "أيام التوصيل الافتراضية"
 
-#: src/Admin/SettingsPage.php:126
+#: src/Admin/SettingsPage.php:153
 msgid "Default payment due days"
 msgstr "أيام استحقاق الدفع الافتراضية"
 
-#: src/Admin/SettingsPage.php:127
+#: src/Admin/SettingsPage.php:154
 msgid "Invoice webhook URL"
-msgstr "رابط ويب هوك الفاتورة"
+msgstr "رابط الويب هوك للفواتير"
 
-#: src/Admin/SettingsPage.php:128
+#: src/Admin/SettingsPage.php:155
 msgid "Order statuses mapping"
-msgstr "ربط حالات الطلبات"
+msgstr "ربط حالات الطلب"
 
-#: src/Admin/SettingsPage.php:129
+#: src/Admin/SettingsPage.php:156
 msgid "Max retry attempts"
-msgstr "أقصى عدد لمحاولات المزامنة"
+msgstr "أقصى عدد لمحاولات إعادة التنفيذ"
 
-#: src/Admin/SettingsPage.php:372 src/Admin/SettingsPage.php:385 src/Admin/TaxRateFields.php:335
+#: src/Admin/SettingsPage.php:407
+#: src/Admin/SettingsPage.php:421
+#: src/Admin/TaxRateFields.php:341
 msgid "Taxable supplies"
 msgstr "توريدات خاضعة للضريبة"
 
-#: src/Admin/SettingsPage.php:373 src/Admin/SettingsPage.php:386 src/Admin/TaxRateFields.php:336
+#: src/Admin/SettingsPage.php:408
+#: src/Admin/SettingsPage.php:422
+#: src/Admin/TaxRateFields.php:342
 msgid "Exempt supplies"
 msgstr "توريدات معفاة"
 
-#: src/Admin/SettingsPage.php:374 src/Admin/SettingsPage.php:387 src/Admin/TaxRateFields.php:337
+#: src/Admin/SettingsPage.php:409
+#: src/Admin/SettingsPage.php:423
+#: src/Admin/TaxRateFields.php:343
 msgid "Zero-rated supplies"
-msgstr "توريدات بنسبة صفر"
+msgstr "توريدات خاضعة لنسبة الصفر"
 
-#: src/Admin/SettingsPage.php:375 src/Admin/SettingsPage.php:388 src/Admin/TaxRateFields.php:338
+#: src/Admin/SettingsPage.php:410
+#: src/Admin/SettingsPage.php:424
+#: src/Admin/TaxRateFields.php:344
 msgid "Non-taxable supplies"
 msgstr "توريدات غير خاضعة للضريبة"
 
-#: src/Admin/SettingsPage.php:376 src/Admin/SettingsPage.php:384 src/Admin/TaxRateFields.php:339
+#: src/Admin/SettingsPage.php:411
+#: src/Admin/SettingsPage.php:420
+#: src/Admin/TaxRateFields.php:345
 msgid "Select tax type"
 msgstr "اختر نوع الضريبة"
 
-#: src/Admin/SettingsPage.php:377 src/Admin/SettingsPage.php:393
+#: src/Admin/SettingsPage.php:412
+#: src/Admin/SettingsPage.php:430
 msgid "Select tax code"
 msgstr "اختر كود الضريبة"
 
-#: src/Admin/SettingsPage.php:412
+#: src/Admin/SettingsPage.php:451
 msgid "Select payment type (unable to load)"
 msgstr "اختر نوع الدفع (تعذر التحميل)"
 
-#: src/Admin/SettingsPage.php:423
+#: src/Admin/SettingsPage.php:462
 msgid "Select payment type"
 msgstr "اختر نوع الدفع"
 
-#: src/Admin/SettingsPage.php:464
+#: src/Admin/SettingsPage.php:505
 msgid "Select currency (unable to load)"
 msgstr "اختر العملة (تعذر التحميل)"
 
-#: src/Admin/SettingsPage.php:475
+#: src/Admin/SettingsPage.php:516
 msgid "Select currency"
 msgstr "اختر العملة"
 
 #. translators: %s: Currency ID
-#: src/Admin/SettingsPage.php:493
+#: src/Admin/SettingsPage.php:534
 msgid "Currency #%s"
-msgstr "عملة #%s"
+msgstr "العملة رقم %s"
 
-#: src/Admin/TaxRateFields.php:340
+#: src/Admin/TaxRateFields.php:346
 msgid "Select exemption reason"
 msgstr "اختر سبب الإعفاء"
 
-#: src/Admin/ToolsPage.php:50
+#: src/Admin/ToolsPage.php:69
 msgid "Health Check"
 msgstr "فحص حالة النظام"
 
 #. translators: %s: Number of queued jobs
-#: src/Admin/ToolsPage.php:57
+#: src/Admin/ToolsPage.php:76
 msgid "Queued %d Furat jobs."
 msgstr "تمت جدولة %d من مهام فرات."
 
-#: src/Admin/ToolsPage.php:61
+#: src/Admin/ToolsPage.php:80
 msgid "WooCommerce: available"
-msgstr "ووكومرس: متوفر"
+msgstr "ووكومرس: متاح"
 
-#: src/Admin/ToolsPage.php:61
+#: src/Admin/ToolsPage.php:80
 msgid "WooCommerce: missing"
 msgstr "ووكومرس: مفقود"
 
-#: src/Admin/ToolsPage.php:62
+#: src/Admin/ToolsPage.php:81
 msgid "Action Scheduler: available"
-msgstr "مجدول الإجراءات: متوفر"
+msgstr "مجدول المهام: متاح"
 
-#: src/Admin/ToolsPage.php:62
+#: src/Admin/ToolsPage.php:81
 msgid "Action Scheduler: missing"
-msgstr "مجدول الإجراءات: مفقود"
+msgstr "مجدول المهام: مفقود"
 
-#: src/Admin/ToolsPage.php:63
+#: src/Admin/ToolsPage.php:82
 msgid "API token: configured"
 msgstr "توكن API: تم ضبطه"
 
-#: src/Admin/ToolsPage.php:63
+#: src/Admin/ToolsPage.php:82
 msgid "API token: missing"
 msgstr "توكن API: مفقود"
 
-#: src/Admin/ToolsPage.php:64
+#: src/Admin/ToolsPage.php:83
 msgid "Webhook secret: configured"
 msgstr "سر الويب هوك: تم ضبطه"
 
-#: src/Admin/ToolsPage.php:64
+#: src/Admin/ToolsPage.php:83
 msgid "Webhook secret: missing"
 msgstr "سر الويب هوك: مفقود"
 
-#: src/Admin/ToolsPage.php:67
+#: src/Admin/ToolsPage.php:86
 msgid "Bulk Sync"
 msgstr "مزامنة جماعية"
 
-#: src/Admin/ToolsPage.php:69
+#: src/Admin/ToolsPage.php:88
 msgid "Customers"
 msgstr "العملاء"
 
-#: src/Admin/ToolsPage.php:69
+#: src/Admin/ToolsPage.php:88
 msgid "Products"
 msgstr "المنتجات"
 
-#: src/Admin/ToolsPage.php:69
+#: src/Admin/ToolsPage.php:88
 msgid "Orders / Invoices"
 msgstr "الطلبات / الفواتير"
 
-#: src/Admin/ToolsPage.php:69
+#: src/Admin/ToolsPage.php:88
 msgid "Payments"
 msgstr "المدفوعات"
 
-#: src/Admin/ToolsPage.php:72
+#: src/Admin/ToolsPage.php:91
 msgid "Export history"
 msgstr "تصدير السجل"
 
-#: src/Admin/ToolsPage.php:74
+#: src/Admin/ToolsPage.php:93
 msgid "Cache Management"
-msgstr "إدارة التخزين المؤقت"
+msgstr "إدارة الذاكرة المؤقتة"
 
-#: src/Admin/ToolsPage.php:76
+#: src/Admin/ToolsPage.php:95
 msgid "Clear Tax Constants Cache"
-msgstr "مسح ذاكرة ثوابت الضرائب"
+msgstr "مسح ذاكرة ثوابت الضريبة"
 
-#: src/Admin/ToolsPage.php:77
+#: src/Admin/ToolsPage.php:96
 msgid "Clear Currencies Cache"
 msgstr "مسح ذاكرة العملات"
 
-#: src/Admin/ToolsPage.php:78
+#: src/Admin/ToolsPage.php:97
 msgid "Clear Payment Types Cache"
 msgstr "مسح ذاكرة أنواع الدفع"
 
-#: src/Admin/ToolsPage.php:80
+#: src/Admin/ToolsPage.php:99
 msgid "Sync History"
 msgstr "سجل المزامنة"
 
-#: src/Admin/ToolsPage.php:82
+#: src/Admin/ToolsPage.php:101
 msgid "Failed Jobs"
 msgstr "المهام الفاشلة"
 
-#: src/Admin/ToolsPage.php:94
+#: src/Admin/ToolsPage.php:116
 msgid "No rows found."
-msgstr "لا توجد بيانات."
+msgstr "لم يتم العثور على سجلات."
 
-#: src/API/ApiClient.php:101
+#: src/API/ApiClient.php:134
 msgid "Unauthenticated Furat API request."
-msgstr "طلب غير مصرح به لـ API فرات."
+msgstr "طلب غير مصرح به لواجهة برمجة تطبيقات فرات."
 
-#: src/API/ApiClient.php:102
+#: src/API/ApiClient.php:135
 msgid "Furat API access is forbidden."
-msgstr "الوصول لـ API فرات محظور."
+msgstr "الوصول لواجهة برمجة تطبيقات فرات محظور."
 
-#: src/API/ApiClient.php:103
+#: src/API/ApiClient.php:136
 msgid "Furat API resource was not found."
-msgstr "مورد API فرات غير موجود."
+msgstr "لم يتم العثور على مورد واجهة برمجة تطبيقات فرات."
 
-#: src/API/ApiClient.php:104
+#: src/API/ApiClient.php:137
 msgid "Furat API validation failed."
-msgstr "فشل التحقق من صحة بيانات API فرات."
+msgstr "فشل التحقق من صحة بيانات واجهة برمجة تطبيقات فرات."
 
-#: src/API/ApiClient.php:105
+#: src/API/ApiClient.php:138
 msgid "Furat API rate limit reached."
-msgstr "تم الوصول لحد طلبات API فرات."
+msgstr "تم الوصول للحد الأقصى لطلبات واجهة برمجة تطبيقات فرات."
 
-#: src/API/ApiClient.php:106
+#: src/API/ApiClient.php:139
 msgid "Furat API internal server error."
-msgstr "خطأ داخلي في خادم API فرات."
+msgstr "خطأ داخلي في خادم واجهة برمجة تطبيقات فرات."
 
-#: src/Plugin.php:91
+#: src/Plugin.php:138
 msgid "Furat WooCommerce Integration requires WooCommerce and Action Scheduler to be active."
-msgstr "تكامل فرات مع ووكومرس يتطلب تفعيل إضافة WooCommerce و Action Scheduler."
+msgstr "يتطلب تكامل فرات مع ووكومرس تفعيل ووكومرس ومجدول المهام (Action Scheduler)."
 
-#: src/Services/InvoicePayloadMapper.php:65
+#: src/Services/InvoicePayloadMapper.php:84
 msgid "Shipping"
 msgstr "الشحن"
 
-#: src/Services/InvoicePayloadMapper.php:170
+#: src/Services/InvoicePayloadMapper.php:111
+msgid "Coupon: %s"
+msgstr "قسيمة: %s"
+
+#: src/Services/InvoicePayloadMapper.php:244
 msgid "Full payment"
 msgstr "دفع كامل"
 
-#: src/Services/InvoiceSyncService.php:58
+#: src/Services/InvoiceSyncService.php:90
 msgid "No Furat item IDs are available for this invoice."
-msgstr "لا تتوفر معرفات أصناف فرات لهذه الفاتورة."
+msgstr "لا توجد معرفات أصناف من فرات متاحة لهذه الفاتورة."
 
-#: src/WooCommerce/Hooks.php:89
-msgid "Billing Type"
-msgstr "نوع الفوترة"
+#: src/WooCommerce/CheckoutFields.php:72
+#: src/WooCommerce/ClassicCheckoutFields.php:42
+msgid "Invoice Type"
+msgstr "نوع الفاتورة"
 
-#: src/WooCommerce/Hooks.php:93
+#: src/WooCommerce/CheckoutFields.php:76
+msgid "Invoice Type (required)"
+msgstr "نوع الفاتورة (مطلوب)"
+
+#: src/WooCommerce/CheckoutFields.php:80
+#: src/WooCommerce/ClassicCheckoutFields.php:45
 msgid "Simplified Invoice"
 msgstr "فاتورة ضريبية مبسطة"
 
-#: src/WooCommerce/Hooks.php:97
+#: src/WooCommerce/CheckoutFields.php:84
+#: src/WooCommerce/ClassicCheckoutFields.php:46
 msgid "Tax Invoice"
 msgstr "فاتورة ضريبية"
 
-#: src/WooCommerce/Hooks.php:103
-msgid "Tax Identification Number"
-msgstr "الرقم الضريبي"
+#: src/WooCommerce/CheckoutFields.php:92
+#: src/WooCommerce/ClassicCheckoutFields.php:54
+msgid "Tax ID (for Tax Invoice)"
+msgstr "الرقم الضريبي (للفاتورة الضريبية)"
 
-#: src/WooCommerce/Hooks.php:108
-msgid "Unified Commercial Registration Number"
-msgstr "الرقم الموحد للمنشأة (700)"
+#: src/WooCommerce/CheckoutFields.php:106
+#: src/WooCommerce/ClassicCheckoutFields.php:65
+msgid "Commercial Registration Number (for Tax Invoice)"
+msgstr "رقم السجل التجاري (للفاتورة الضريبية)"
 
-#: src/WooCommerce/Hooks.php:140
-msgid "The tax identification number must contain 15 digits, start with 3, and end with 3."
-msgstr "الرقم الضريبي يجب أن يتكون من 15 رقم، ويبدأ بـ 3 وينتهي بـ 3."
+#: src/WooCommerce/CheckoutFields.php:120
+#: src/WooCommerce/ClassicCheckoutFields.php:77
+msgid "Building Number (for Tax Invoice)"
+msgstr "رقم المبنى (للفاتورة الضريبية)"
 
-#: src/WooCommerce/Hooks.php:145
-msgid "The unified commercial registration number must contain 10 digits and start with 7."
-msgstr "الرقم الموحد للمنشأة يجب أن يتكون من 10 أرقام ويبدأ بـ 7."
+#: src/WooCommerce/CheckoutFields.php:143
+#: src/WooCommerce/ClassicCheckoutFields.php:131
+msgid "Please enter your Tax ID."
+msgstr "يرجى إدخال الرقم الضريبي الخاص بك."
+
+#: src/WooCommerce/CheckoutFields.php:145
+#: src/WooCommerce/ClassicCheckoutFields.php:133
+msgid "Tax ID must be 15 digits, starting and ending with 3."
+msgstr "يجب أن يتكون الرقم الضريبي من 15 رقمًا، ويبدأ وينتهي بالرقم 3."
+
+#: src/WooCommerce/CheckoutFields.php:149
+#: src/WooCommerce/ClassicCheckoutFields.php:137
+msgid "Please enter your Commercial Registration Number."
+msgstr "يرجى إدخال رقم السجل التجاري."
+
+#: src/WooCommerce/CheckoutFields.php:151
+#: src/WooCommerce/ClassicCheckoutFields.php:139
+msgid "Commercial Registration Number must be 10 digits, starting with 7."
+msgstr "يجب أن يتكون رقم السجل التجاري من 10 أرقام، ويبدأ بالرقم 7."
+
+#: src/WooCommerce/CheckoutFields.php:155
+#: src/WooCommerce/ClassicCheckoutFields.php:143
+msgid "Please enter your Building Number."
+msgstr "يرجى إدخال رقم المبنى."
+
+#: src/WooCommerce/CheckoutFields.php:157
+#: src/WooCommerce/ClassicCheckoutFields.php:145
+msgid "Building Number must be numeric."
+msgstr "يجب أن يكون رقم المبنى قيمة عددية."
+
+#: src/WooCommerce/CheckoutFields.php:161
+#: src/WooCommerce/ClassicCheckoutFields.php:149
+msgid "Please enter your Company Name."
+msgstr "يرجى إدخال اسم الشركة."

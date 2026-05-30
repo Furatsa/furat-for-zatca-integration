@@ -1,0 +1,233 @@
+<?php
+/**
+ * Classic checkout fields for Furat WooCommerce Integration (shortcode checkout).
+ *
+ * Mirrors the Checkout Blocks behavior for classic/shortcode checkout forms:
+ * - Registers fields via `woocommerce_checkout_fields` filter
+ * - Validates on `woocommerce_checkout_process`
+ * - Persists values to order meta and user meta on `woocommerce_checkout_update_order_meta`
+ * - Adds frontend JS to toggle tax fields visibility
+ *
+ * @package FuratWooCommerce\WooCommerce
+ */
+
+namespace FuratWooCommerce\WooCommerce;
+
+defined( 'ABSPATH' ) || exit;
+
+use WC_Order;
+
+class ClassicCheckoutFields {
+
+    /**
+     * Register hooks for classic checkout integration.
+     */
+    public function register(): void {
+        add_filter( 'woocommerce_checkout_fields', array( $this, 'add_checkout_fields' ) );
+        add_action( 'woocommerce_checkout_process', array( $this, 'validate_checkout_fields' ) );
+        add_action( 'woocommerce_checkout_update_order_meta', array( $this, 'save_checkout_fields' ), 10, 2 );
+        add_action( 'wp_footer', array( $this, 'add_checkout_script' ) );
+    }
+
+    /**
+     * Add the Furat fields to the checkout form (classic shortcode checkout).
+     *
+     * @param array $fields Existing checkout fields.
+     * @return array
+     */
+    public function add_checkout_fields( array $fields ): array {
+        // Order/location fields (not part of billing/shipping addresses).
+        $fields['order']['furat_invoice_type'] = array(
+            'type'        => 'select',
+            'label'       => esc_html__( 'Invoice Type', 'furat-for-woocommerce' ),
+            'required'    => true,
+            'options'     => array(
+                'simplified' => esc_html__( 'Simplified Invoice', 'furat-for-woocommerce' ),
+                'tax'        => esc_html__( 'Tax Invoice', 'furat-for-woocommerce' ),
+            ),
+            'class'       => array( 'form-row-wide' ),
+        );
+
+        // Tax ID and Commercial Registration fields (order-level text fields).
+        $fields['order']['furat_tax_id'] = array(
+            'type'        => 'text',
+            'label'       => esc_html__( 'Tax ID (for Tax Invoice)', 'furat-for-woocommerce' ),
+            'required'    => false,
+            'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
+            'custom_attributes' => array(
+                'maxlength' => 15,
+                'pattern'   => '^3\d{13}3$',
+            ),
+        );
+
+        $fields['order']['furat_commercial_reg_no'] = array(
+            'type'        => 'text',
+            'label'       => esc_html__( 'Commercial Registration Number (for Tax Invoice)', 'furat-for-woocommerce' ),
+            'required'    => false,
+            'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
+            'custom_attributes' => array(
+                'maxlength' => 10,
+                'pattern'   => '^7\d{9}$',
+            ),
+        );
+
+        // Building number in billing address so it persists with address data.
+        $fields['billing']['furat_bulding_no'] = array(
+            'type'        => 'text',
+            'label'       => esc_html__( 'Building Number (for Tax Invoice)', 'furat-for-woocommerce' ),
+            'required'    => false,
+            'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
+            'custom_attributes' => array(
+                'maxlength' => 4,
+                'pattern'   => '^[0-9]+$',
+            ),
+        );
+
+        return $fields;
+    }
+
+    /**
+     * Retrieve a posted value from several possible shapes (flat or grouped arrays).
+     *
+     * @param string $key Field key to read.
+     * @param array $posted Optional posted data provided by the checkout hook.
+     * @return string
+     */
+    private function get_posted_value( string $key, array $posted = array() ): string {
+        // Prefer the $posted array when available (hooked data).
+        if ( ! empty( $posted ) ) {
+            // Direct value
+            if ( isset( $posted[ $key ] ) ) {
+                return sanitize_text_field( (string) $posted[ $key ] );
+            }
+        }
+
+        // Check standard keys or keys with billing_ prefix.
+        if ( isset( $_POST[ $key ] ) ) {
+            return sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) );
+        }
+        $billing_key = 'billing_' . $key;
+        if ( isset( $_POST[ $billing_key ] ) ) {
+            return sanitize_text_field( wp_unslash( (string) $_POST[ $billing_key ] ) );
+        }
+
+        return '';
+    }
+
+    /**
+     * Validate the Furat fields during checkout for classic checkout.
+     * Adds WooCommerce notices on failure.
+     */
+    public function validate_checkout_fields(): void {
+        $invoice_type = $this->get_posted_value( 'furat_invoice_type' );
+
+        if ( 'tax' === $invoice_type ) {
+            $tax_id = $this->get_posted_value( 'furat_tax_id' );
+            $commercial = $this->get_posted_value( 'furat_commercial_reg_no' );
+            $building = $this->get_posted_value( 'furat_bulding_no' );
+            $billing_company = $this->get_posted_value( 'billing_company' );
+
+            if ( '' === $tax_id ) {
+                wc_add_notice( esc_html__( 'Please enter your Tax ID.', 'furat-for-woocommerce' ), 'error' );
+            } elseif ( ! preg_match( '/^3\d{13}3$/', $tax_id ) ) {
+                wc_add_notice( esc_html__( 'Tax ID must be 15 digits, starting and ending with 3.', 'furat-for-woocommerce' ), 'error' );
+            }
+
+            if ( '' === $commercial ) {
+                wc_add_notice( esc_html__( 'Please enter your Commercial Registration Number.', 'furat-for-woocommerce' ), 'error' );
+            } elseif ( ! preg_match( '/^7\d{9}$/', $commercial ) ) {
+                wc_add_notice( esc_html__( 'Commercial Registration Number must be 10 digits, starting with 7.', 'furat-for-woocommerce' ), 'error' );
+            }
+
+            if ( '' === $building ) {
+                wc_add_notice( esc_html__( 'Please enter your Building Number.', 'furat-for-woocommerce' ), 'error' );
+            } elseif ( ! preg_match( '/^[0-9]+$/', $building ) ) {
+                wc_add_notice( esc_html__( 'Building Number must be numeric.', 'furat-for-woocommerce' ), 'error' );
+            }
+
+            if ( '' === $billing_company ) {
+                wc_add_notice( esc_html__( 'Please enter your Company Name.', 'furat-for-woocommerce' ), 'error' );
+            }
+        }
+    }
+
+    /**
+     * Save posted Furat fields into order meta and user meta (if logged in).
+     *
+     * @param int $order_id
+     * @param array $posted
+     */
+    public function save_checkout_fields( int $order_id, array $posted = array() ): void {
+        $order = wc_get_order( $order_id );
+        if ( ! $order instanceof WC_Order ) {
+            return;
+        }
+
+        $invoice_type = $this->get_posted_value( 'furat_invoice_type', $posted ) ?: 'simplified';
+        $order->update_meta_data( '_furat_invoice_type', $invoice_type );
+
+        $fields = array( 'tax_id', 'commercial_reg_no', 'bulding_no' );
+
+        if ( 'tax' === $invoice_type ) {
+            foreach ( $fields as $fk ) {
+                $key = 'furat_' . $fk;
+                $val = $this->get_posted_value( $key, $posted );
+                if ( '' !== $val ) {
+                    $order->update_meta_data( '_furat_' . $fk, $val );
+                }
+            }
+        } else {
+            foreach ( $fields as $fk ) {
+                $order->delete_meta_data( '_furat_' . $fk );
+            }
+        }
+
+        $order->save();
+
+        if ( is_user_logged_in() ) {
+            $user_id = get_current_user_id();
+            update_user_meta( $user_id, '_furat_invoice_type', $invoice_type );
+            if ( 'tax' === $invoice_type ) {
+                foreach ( $fields as $fk ) {
+                    $key = 'furat_' . $fk;
+                    $val = $this->get_posted_value( $key, $posted );
+                    if ( '' !== $val ) {
+                        update_user_meta( $user_id, '_furat_' . $fk, $val );
+                    }
+                }
+            } else {
+                foreach ( $fields as $fk ) {
+                    delete_user_meta( $user_id, '_furat_' . $fk );
+                }
+            }
+        }
+    }
+
+    /**
+     * Add JavaScript to toggle the tax invoice fields visibility on classic checkout.
+     */
+    public function add_checkout_script(): void {
+        if ( is_checkout() && ! is_wc_endpoint_url( 'order-received' ) ) {
+            ?>
+            <script type="text/javascript">
+            jQuery(document).ready(function($){
+                function toggleTaxFields() {
+                    var val = $('#furat_invoice_type').length ? $('#furat_invoice_type').val() : $('select[name="furat_invoice_type"]').val();
+                    if ( val === 'tax' ) {
+                        $('.furat-tax-invoice-field').closest('p,div').show();
+                        $('.furat-tax-invoice-field').prop('required', true);
+                    } else {
+                        $('.furat-tax-invoice-field').closest('p,div').hide();
+                        $('.furat-tax-invoice-field').prop('required', false);
+                    }
+                }
+
+                toggleTaxFields();
+                $(document.body).on('updated_checkout change', toggleTaxFields );
+                $(document).on('change', 'select[name="furat_invoice_type"], #furat_invoice_type', toggleTaxFields );
+            });
+            </script>
+            <?php
+        }
+    }
+}
