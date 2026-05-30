@@ -8,6 +8,7 @@
 namespace FuratWooCommerce\WooCommerce\Gateways;
 
 class BacsGateway extends \WC_Gateway_BACS {
+	// Initialize form fields and apply Furat field filters for REST/React compatibility.
 	public function init_form_fields() {
 		parent::init_form_fields();
 

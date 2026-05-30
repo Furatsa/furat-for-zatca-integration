@@ -14,7 +14,9 @@ defined( "ABSPATH" ) || exit;
  */
 class Compatibility {
 	/**
-	 * Register compatibility declarations as soon as WooCommerce initializes.
+	 * Register WooCommerce feature compatibility declarations.
+	 *
+	 * @return void
 	 */
 	public static function declare(): void {
 		add_action(

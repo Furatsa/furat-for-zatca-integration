@@ -1,6 +1,6 @@
 <?php
 /**
- * Extra Furat fields for WooCommerce tax rates.
+ * Extra Furat fields for WooCommerce tax rates. Adds custom Furat tax-rate fields and persists them with WooCommerce tax rates.
  *
  * @package FuratWooCommerce\Admin
  */
@@ -17,6 +17,7 @@ class TaxRateFields {
 	 */
 	private array $pending_changes = array();
 
+	// Register hooks used to extend the WooCommerce tax rate editor.
 	public function register(): void {
 		add_action( 'admin_footer', array( $this, 'print_tax_rate_template_patch' ), 1 );
 		add_action( 'wp_ajax_woocommerce_tax_rates_save_changes', array( $this, 'capture_ajax_changes' ), 0 );
@@ -25,6 +26,11 @@ class TaxRateFields {
 		add_action( 'woocommerce_tax_rate_deleted', array( $this, 'delete_rate_meta' ) );
 	}
 
+	/**
+	 * Print the JavaScript patch used to inject Furat tax-rate fields.
+	 *
+	 * @return void
+	 */
 	public function print_tax_rate_template_patch(): void {
 		if ( ! $this->is_standard_tax_rates_screen() ) {
 			return;
@@ -341,6 +347,11 @@ JS;
 		wp_add_inline_script( 'wc-settings-tax', $script, 'before' );
 	}
 
+	/**
+	 * Capture AJAX tax-rate changes before WooCommerce saves them.
+	 *
+	 * @return void
+	 */
 	public function capture_ajax_changes(): void {
 		if ( ! isset( $_POST['changes'] ) || ! is_array( $_POST['changes'] ) ) {
 			return;
@@ -367,7 +378,10 @@ JS;
 	}
 
 	/**
+	 * Persist Furat metadata for a newly added tax rate.
+	 *
 	 * @param array<string, mixed> $tax_rate Tax rate.
+	 * @return void
 	 */
 	public function save_added_rate_meta( int $tax_rate_id, array $tax_rate ): void {
 		foreach ( $this->pending_changes as $key => $change ) {
@@ -382,7 +396,10 @@ JS;
 	}
 
 	/**
+	 * Persist Furat metadata for an updated tax rate.
+	 *
 	 * @param array<string, mixed> $tax_rate Tax rate.
+	 * @return void
 	 */
 	public function save_updated_rate_meta( int $tax_rate_id, array $tax_rate ): void {
 		if ( isset( $this->pending_changes[ $tax_rate_id ] ) ) {
@@ -390,6 +407,7 @@ JS;
 		}
 	}
 
+	// Delete cached metadata when a tax rate is removed.
 	public function delete_rate_meta( int $tax_rate_id ): void {
 		global $wpdb;
 
@@ -397,7 +415,10 @@ JS;
 	}
 
 	/**
+	 * Save a single tax-rate metadata change to the custom table.
+	 *
 	 * @param array<string, mixed> $change Change row.
+	 * @return void
 	 */
 	private function save_meta_from_change( int $tax_rate_id, array $change ): void {
 		if ( ! array_key_exists( 'furat_tax_type', $change ) && ! array_key_exists( 'furat_exemption_reason', $change ) ) {
@@ -423,6 +444,8 @@ JS;
 	}
 
 	/**
+	 * Fetch saved metadata for a specific tax rate.
+	 *
 	 * @return array{tax_type:string, exemption_reason:string}
 	 */
 	private function get_meta_for_rate( int $tax_rate_id ): array {
@@ -444,6 +467,8 @@ JS;
 	}
 
 	/**
+	 * Fetch all saved tax-rate metadata.
+	 *
 	 * @return array<int, array{tax_type:string, exemption_reason:string}>
 	 */
 	private function get_all_meta(): array {
@@ -463,6 +488,7 @@ JS;
 		return $meta;
 	}
 
+	// Detect whether the current admin screen is the standard WooCommerce tax rates screen.
 	private function is_standard_tax_rates_screen(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! is_admin() || ! isset( $_GET['page'], $_GET['tab'], $_GET['section'] ) ) {

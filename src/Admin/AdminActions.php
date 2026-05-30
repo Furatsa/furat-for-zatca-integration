@@ -17,28 +17,45 @@ use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
 
 class AdminActions {
+	// API client used for remote requests.
 	private ApiClient $api;
+	// Queue manager for background sync jobs.
 	private QueueManager $queue;
+	// Logger for recording admin actions.
 	private Logger $logger;
 
+	// Resolve dependencies from the container.
 	public function __construct( Container $container ) {
+		// Resolve the API client from the container.
 		$this->api    = $container->get( ApiClient::class );
+		// Resolve the queue manager from the container.
 		$this->queue  = $container->get( QueueManager::class );
+		// Resolve the logger from the container.
 		$this->logger = $container->get( Logger::class );
 	}
 
+	// Register all admin action handlers.
 	public function register(): void {
+		// Hook test_connection action.
 		add_action( 'admin_post_furat_wc_test_connection', array( $this, 'test_connection' ) );
+		// Hook resync_invoice action.
 		add_action( 'admin_post_furat_wc_resync_invoice', array( $this, 'resync_invoice' ) );
+		// Hook manual_sync action.
 		add_action( 'admin_post_furat_wc_manual_sync', array( $this, 'manual_sync' ) );
+		// Hook bulk_sync action.
 		add_action( 'admin_post_furat_wc_bulk_sync', array( $this, 'bulk_sync' ) );
+		// Hook export_history action.
 		add_action( 'admin_post_furat_wc_export_history', array( $this, 'export_history' ) );
+		// Hook clear_cache action.
 		add_action( 'admin_post_furat_wc_clear_cache', array( $this, 'clear_cache' ) );
+		// Hook AJAX tax constants handler.
 		add_action( 'wp_ajax_furat_wc_tax_constants', array( $this, 'ajax_tax_constants' ) );
 	}
 
 	/**
-	 * Return cached tax constants or fetch them from Furat when needed.
+	 * Handle AJAX request for tax constants from the remote API.
+	 *
+	 * @return void Sends JSON response to client.
 	 */
 	public function ajax_tax_constants(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
@@ -79,7 +96,9 @@ class AdminActions {
 	}
 
 	/**
-	 * Test the remote connection and persist the connection state in settings.
+	 * Test the remote connection and update connection status.
+	 *
+	 * @return void
 	 */
 	public function test_connection(): void {
 		$this->guard( 'furat_wc_test_connection' );

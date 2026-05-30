@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin meta boxes.
+ * Admin meta boxes. Renders Furat-related meta boxes and profile panels in the WordPress admin.
  *
  * @package FuratWooCommerce\Admin
  */
@@ -14,14 +14,19 @@ use FuratWooCommerce\Support\Container;
 use WC_Order;
 
 class MetaBoxes {
+	// Settings repository used for configuration.
 	private SettingsRepository $settings;
 
+	// Resolve settings from the container.
 	public function __construct( Container $container ) {
+		// Resolve settings from the container.
 		$this->settings = $container->get( SettingsRepository::class );
 	}
 
 	/**
-	 * Register the order, product, and customer admin panels.
+	 * Register all meta boxes and panel hooks.
+	 *
+	 * @return void
 	 */
 	public function register(): void {
 		add_action( 'add_meta_boxes', array( $this, 'add_order_box' ) );
@@ -33,6 +38,8 @@ class MetaBoxes {
 
 	/**
 	 * Add the order sidebar box that shows Furat invoice state.
+	 *
+	 * @return void
 	 */
 	public function add_order_box(): void {
 		add_meta_box( 'furat_wc_order', __( 'Furat Invoice', 'furat-for-woocommerce' ), array( $this, 'render_order_box' ), wc_get_page_screen_id( 'shop-order' ), 'side', 'default' );
@@ -40,6 +47,9 @@ class MetaBoxes {
 
 	/**
 	 * Render the Furat invoice summary for the current order.
+	 *
+	 * @param mixed $post_or_order The order post object or WC_Order instance.
+	 * @return void
 	 */
 	public function render_order_box( mixed $post_or_order ): void {
 		$order = $post_or_order instanceof WC_Order ? $post_or_order : wc_get_order( $post_or_order->ID ?? 0 );
@@ -81,6 +91,8 @@ class MetaBoxes {
 
 	/**
 	 * Show the Furat item mapping field on the product edit screen.
+	 *
+	 * @return void
 	 */
 	public function product_panel(): void {
 		global $product_object;
@@ -96,6 +108,9 @@ class MetaBoxes {
 
 	/**
 	 * Persist the custom Furat item ID when the product is saved.
+	 *
+	 * @param int $product_id The WooCommerce product ID.
+	 * @return void
 	 */
 	public function save_product_panel( int $product_id ): void {
 		if ( ! isset( $_POST['furat_product_panel_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['furat_product_panel_nonce'] ) ), 'furat_save_product_panel' ) ) {
@@ -115,6 +130,9 @@ class MetaBoxes {
 
 	/**
 	 * Display the stored customer mapping on the user profile page.
+	 *
+	 * @param \WP_User $user The WordPress user being edited.
+	 * @return void
 	 */
 	public function user_panel( \WP_User $user ): void {
 		?>

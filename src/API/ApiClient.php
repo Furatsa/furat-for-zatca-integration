@@ -1,6 +1,6 @@
 <?php
 /**
- * Furat API client.
+ * Furat API client. Lightweight HTTP client for the Furat API
  *
  * @package FuratWooCommerce\API
  */
@@ -11,39 +11,64 @@ use FuratWooCommerce\Logs\Logger;
 use FuratWooCommerce\SettingsRepository;
 use WP_Error;
 
-/**
- * Lightweight HTTP client for the Furat API.
- */
 class ApiClient {
+	// Store settings used for building authenticated requests.
+	private readonly SettingsRepository $settings;
+	// Logger for recording request/response details.
+	private readonly Logger $logger;
+
+	// Initialize the API client with required dependencies.
 	public function __construct(
-		private readonly SettingsRepository $settings,
-		private readonly Logger $logger
-	) {}
+		SettingsRepository $settings,
+		Logger $logger
+	) {
+		// Store the settings for API configuration.
+		$this->settings = $settings;
+		// Store the logger for diagnostic output.
+		$this->logger = $logger;
+	}
 
 	/**
+	 * Perform a GET request to the remote API.
+	 *
+	 * @param string $path The API endpoint path.
 	 * @param array<string, mixed> $query Query parameters.
+	 * @return ApiResponse The response object.
 	 */
 	public function get( string $path, array $query = array() ): ApiResponse {
 		return $this->request( 'GET', $path, array(), $query );
 	}
 
 	/**
-	 * @param array<string, mixed> $body Body.
+	 * Perform a POST request to the remote API.
+	 *
+	 * @param string $path The API endpoint path.
+	 * @param array<string, mixed> $body Request body data.
+	 * @return ApiResponse The response object.
 	 */
 	public function post( string $path, array $body = array() ): ApiResponse {
 		return $this->request( 'POST', $path, $body );
 	}
 
 	/**
-	 * @param array<string, mixed> $body Body.
+	 * Perform a PUT request to the remote API.
+	 *
+	 * @param string $path The API endpoint path.
+	 * @param array<string, mixed> $body Request body data.
+	 * @return ApiResponse The response object.
 	 */
 	public function put( string $path, array $body = array() ): ApiResponse {
 		return $this->request( 'PUT', $path, $body );
 	}
 
 	/**
-	 * @param array<string, mixed> $body Body.
-	 * @param array<string, mixed> $query Query.
+	 * Perform a generic HTTP request to the remote API.
+	 *
+	 * @param string $method The HTTP method (GET, POST, PUT, etc).
+	 * @param string $path The API endpoint path.
+	 * @param array<string, mixed> $body Request body data.
+	 * @param array<string, mixed> $query Query parameters.
+	 * @return ApiResponse The response object.
 	 */
 	public function request( string $method, string $path, array $body = array(), array $query = array() ): ApiResponse {
 		// Build the final URL first so request logging always reflects the real target.

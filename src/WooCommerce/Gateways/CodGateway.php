@@ -8,6 +8,7 @@
 namespace FuratWooCommerce\WooCommerce\Gateways;
 
 class CodGateway extends \WC_Gateway_COD {
+	// Initialize form fields and apply Furat field filters for REST/React compatibility.
 	public function init_form_fields() {
 		parent::init_form_fields();
 

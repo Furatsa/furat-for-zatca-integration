@@ -20,9 +20,13 @@ use FuratWooCommerce\WooCommerce\Gateways\CodGateway;
 use WC_Payment_Gateway;
 use WC_Payment_Gateways;
 
+// Adds Furat payment-type configuration fields to WooCommerce gateways.
 class PaymentGatewayFields {
+	// Plugin settings repository.
 	private SettingsRepository $settings;
+	// API client used to fetch payment types.
 	private ApiClient $api;
+	// Logger for gateway-field related warnings.
 	private Logger $logger;
 
 	/**
@@ -32,22 +36,35 @@ class PaymentGatewayFields {
 
 	private bool $payment_types_loaded = false;
 
+	// Resolve dependencies required for gateway field rendering.
 	public function __construct( Container $container ) {
+		// Resolve settings from the container.
 		$this->settings = $container->get( SettingsRepository::class );
+		// Resolve API client from the container.
 		$this->api      = $container->get( ApiClient::class );
+		// Resolve logger from the container.
 		$this->logger   = $container->get( Logger::class );
 	}
 
+	// Register filters and hooks for gateway field injection.
 	public function register(): void {
+		// React admin sections filter.
 		add_filter( 'experimental_woocommerce_admin_payment_reactify_render_sections', array( $this, 'filter_react_sections' ) );
+		// Classic BACS settings fields.
 		add_filter( 'woocommerce_settings_api_form_fields_bacs', array( $this, 'add_payment_type_field' ) );
+		// Classic Cheque settings fields.
 		add_filter( 'woocommerce_settings_api_form_fields_cheque', array( $this, 'add_payment_type_field' ) );
+		// Classic COD settings fields.
 		add_filter( 'woocommerce_settings_api_form_fields_cod', array( $this, 'add_payment_type_field' ) );
+		// Swap offline gateway classes.
 		add_filter( 'woocommerce_payment_gateways', array( $this, 'replace_offline_gateways' ), 5 );
+		// Register dynamic fields once gateways are initialized.
 		add_action( 'wc_payment_gateways_initialized', array( $this, 'register_gateway_fields' ) );
 	}
 
 	/**
+	 * Remove offline gateway sections from WooCommerce React settings when connected.
+	 *
 	 * @param array<int, string> $sections
 	 * @return array<int, string>
 	 */
@@ -60,6 +77,8 @@ class PaymentGatewayFields {
 	}
 
 	/**
+	 * Replace the default offline gateway classes with plugin wrappers.
+	 *
 	 * @param array<int, mixed> $gateways
 	 * @return array<int, mixed>
 	 */
@@ -83,6 +102,12 @@ class PaymentGatewayFields {
 		return $gateways;
 	}
 
+	/**
+	 * Register payment type fields on each available payment gateway.
+	 *
+	 * @param WC_Payment_Gateways $gateways The gateway registry.
+	 * @return void
+	 */
 	public function register_gateway_fields( WC_Payment_Gateways $gateways ): void {
 		foreach ( $gateways->payment_gateways() as $gateway_id => $gateway ) {
 			add_filter( 'woocommerce_settings_api_form_fields_' . $gateway_id, array( $this, 'add_payment_type_field' ) );
@@ -92,6 +117,8 @@ class PaymentGatewayFields {
 	}
 
 	/**
+	 * Add the Furat payment type select field to gateway settings.
+	 *
 	 * @param array<string, array<string, mixed>> $fields
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -121,6 +148,8 @@ class PaymentGatewayFields {
 	}
 
 	/**
+	 * Remove plugin-only fields from saved gateway settings.
+	 *
 	 * @param array<string, mixed> $settings
 	 * @return array<string, mixed>
 	 */
@@ -129,6 +158,7 @@ class PaymentGatewayFields {
 		return $settings;
 	}
 
+	// Patch a gateway form field list in-place when supported.
 	private function maybe_patch_gateway_form_fields( WC_Payment_Gateway $gateway ): void {
 		if ( ! method_exists( $gateway, 'init_form_fields' ) ) {
 			return;
@@ -143,6 +173,8 @@ class PaymentGatewayFields {
 	}
 
 	/**
+	 * Load and cache the available remote payment types.
+	 *
 	 * @return array<string, string>
 	 */
 	private function get_payment_type_options(): array {

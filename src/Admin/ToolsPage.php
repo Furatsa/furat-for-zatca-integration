@@ -1,6 +1,6 @@
 <?php
 /**
- * Furat tools and diagnostics page.
+ * Furat tools and diagnostics page. Renders the tools and diagnostics page for the plugin.
  *
  * @package FuratWooCommerce\Admin
  */
@@ -14,23 +14,37 @@ use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
 
 class ToolsPage {
+	// Plugin settings used for checks and URLs.
 	private SettingsRepository $settings;
+	// Sync history repository used to display records.
 	private SyncHistoryRepository $history;
 
+	// Resolve dependencies from the container.
 	public function __construct( Container $container ) {
+		// Resolve settings from the container.
 		$this->settings = $container->get( SettingsRepository::class );
+		// Resolve history repository from the container.
 		$this->history  = $container->get( SyncHistoryRepository::class );
 	}
 
+	// Register the admin menu and notice hooks.
 	public function register(): void {
+		// Add the tools submenu page.
 		add_action( 'admin_menu', array( $this, 'menu' ) );
+		// Show notices after redirects.
 		add_action( 'admin_notices', array( $this, 'settings_notice' ) );
 	}
 
+	// Register the tools submenu under WooCommerce.
 	public function menu(): void {
 		add_submenu_page( 'woocommerce', __( 'Furat Tools', 'furat-for-woocommerce' ), __( 'Furat Tools', 'furat-for-woocommerce' ), 'manage_woocommerce', 'furat-wc-tools', array( $this, 'render' ) );
 	}
 
+	/**
+	 * Render admin notices based on redirect parameters.
+	 *
+	 * @return void
+	 */
 	public function settings_notice(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( empty( $_GET['furat_notice'] ) ) {
@@ -43,6 +57,11 @@ class ToolsPage {
 		printf( '<div class="notice notice-%s"><p>%s</p></div>', esc_attr( $type ), esc_html( $msg ) );
 	}
 
+	/**
+	 * Render the tools page content.
+	 *
+	 * @return void
+	 */
 	public function render(): void {
 		?>
 		<div class="wrap">
@@ -86,7 +105,10 @@ class ToolsPage {
 	}
 
 	/**
+	 * Render a table of sync history rows.
+	 *
 	 * @param list<array<string, mixed>> $rows Rows.
+	 * @return void
 	 */
 	private function render_rows( array $rows ): void {
 		echo '<table class="widefat striped"><thead><tr><th>ID</th><th>Entity</th><th>Operation</th><th>Status</th><th>Furat ID</th><th>Attempts</th><th>Message</th><th>Updated</th></tr></thead><tbody>';

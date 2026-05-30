@@ -13,13 +13,16 @@ use FuratWooCommerce\Support\Container;
 use FuratWooCommerce\SettingsRepository;
 
 class CheckoutFields {
-
+	// Settings used for feature checks.
 	private SettingsRepository $settings;
 
+	// Resolve settings from the container.
 	public function __construct( Container $container ) {
+		// Store settings for configuration checks.
 		$this->settings = $container->get( SettingsRepository::class );
 	}
 
+	// Register all checkout field hooks and validations.
 	public function register(): void {
 		// Add custom fields HTML on the classic checkout form.
 		add_action( 'woocommerce_after_checkout_billing_form', array( $this, 'add_invoice_type_fields_html' ) );
@@ -28,10 +31,25 @@ class CheckoutFields {
 		// Validate custom fields.
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'validate_invoice_type_fields' ), 10, 2 );
 		// Support WooCommerce Checkout Blocks.
-		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'save_blocks_invoice_type_fields' ), 10, 2 );
+		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'save_invoice_type_fields' ), 10, 2 );
 		if ( function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
 			$this->register_blocks_checkout_fields();
 		}
+		// Show Company Name field but make it not required and move it after the phone field.
+		add_filter(
+			'woocommerce_default_address_fields',
+			function ( $fields ) {
+				if ( !isset( $fields['company'] ) ) {
+					$fields['company']= [
+						'label'       => esc_html__( 'Company Name', 'furat-for-woocommerce' ),
+						'required'    => false,
+						'class'       => array( 'form-row-wide' ),
+						'priority'    => 30,
+					];
+				}
+				return $fields;
+			}
+		);
 		// Add JavaScript for conditional display.
 		add_action( 'wp_footer', array( $this, 'add_checkout_script' ) );
 	}
@@ -127,48 +145,6 @@ class CheckoutFields {
 		}
 		return '';
 	}
-
-	/**
-	 * Save custom invoice type fields to order meta and user meta.
-	 *
-	 * @param int   $order_id Order ID.
-	 * @param array $data     Checkout data.
-	 */
-	public function save_invoice_type_fields( int $order_id, array $data ): void {
-		$invoice_type      = sanitize_text_field( $data['furat_invoice_type'] ?? '' );
-		$tax_id            = sanitize_text_field( $data['furat_tax_id'] ?? '' );
-		$commercial_reg_no = sanitize_text_field( $data['furat_commercial_reg_no'] ?? '' );
-
-		$order = wc_get_order( $order_id );
-		if ( ! $order ) {
-			return;
-		}
-
-		$order->update_meta_data( '_furat_invoice_type', $invoice_type );
-		if ( 'tax' === $invoice_type ) {
-			$order->update_meta_data( '_furat_tax_id', $tax_id );
-			$order->update_meta_data( '_furat_commercial_reg_no', $commercial_reg_no );
-		} else {
-			// Clear tax-related meta if simplified invoice is selected.
-			$order->delete_meta_data( '_furat_tax_id' );
-			$order->delete_meta_data( '_furat_commercial_reg_no' );
-		}
-		$order->save();
-
-		// Save to user meta for future purchases if user is logged in.
-		if ( is_user_logged_in() ) {
-			$user_id = get_current_user_id();
-			update_user_meta( $user_id, '_furat_invoice_type', $invoice_type );
-			if ( 'tax' === $invoice_type ) {
-				update_user_meta( $user_id, '_furat_tax_id', $tax_id );
-				update_user_meta( $user_id, '_furat_commercial_reg_no', $commercial_reg_no );
-			} else {
-				delete_user_meta( $user_id, '_furat_tax_id' );
-				delete_user_meta( $user_id, '_furat_commercial_reg_no' );
-			}
-		}
-	}
-
 	/**
 	 * Validate custom invoice type fields.
 	 *
@@ -176,10 +152,13 @@ class CheckoutFields {
 	 * @param \WP_Error $errors Validation errors.
 	 */
 	public function validate_invoice_type_fields( array $data, \WP_Error $errors ): void {
-		$invoice_type      = sanitize_text_field( $data['furat_invoice_type'] ?? '' );
-		$tax_id            = sanitize_text_field( $data['furat_tax_id'] ?? '' );
-		$commercial_reg_no = sanitize_text_field( $data['furat_commercial_reg_no'] ?? '' );
-		$validation_errors  = $this->validate_invoice_type_values( $invoice_type, $tax_id, $commercial_reg_no );
+		foreach ($data['additional_fields'] as $key => $value) {
+			if ( strpos( $key, 'furat/' ) === 0 ) {
+				$additional_fields[ str_replace( 'furat/', '', $key ) ] = sanitize_text_field( $value ?? '' );
+			}
+		}
+		$additional_fields['bulding_no'] = sanitize_text_field( $data['billing_address']['furat/bulding_no'] ?? '' );
+		$validation_errors  = $this->validate_invoice_type_values( $data, $data['billing_address']['company'] );
 
 		foreach ( $validation_errors->get_error_messages() as $error_message ) {
 			$errors->add( 'furat_checkout_validation', $error_message );
@@ -193,18 +172,22 @@ class CheckoutFields {
 	 * @param \WP_REST_Request   $request Request object.
 	 * @throws \Exception When validation fails.
 	 */
-	public function save_blocks_invoice_type_fields( \WC_Order $order, \WP_REST_Request $request ): void {
+	public function save_invoice_type_fields( \WC_Order $order, \WP_REST_Request $request ): void {
 		$additional_fields = (array) ( $request['additional_fields'] ?? array() );
-		$invoice_type      = sanitize_text_field( (string) ( $additional_fields['furat/invoice_type'] ?? '' ) );
-		$tax_id            = sanitize_text_field( (string) ( $additional_fields['furat/tax_id'] ?? '' ) );
-		$commercial_reg_no = sanitize_text_field( (string) ( $additional_fields['furat/commercial_reg_no'] ?? '' ) );
-		$validation_errors = $this->validate_invoice_type_values( $invoice_type, $tax_id, $commercial_reg_no );
+		foreach ( $additional_fields as $key => $value ) {
+			if ( strpos( $key, 'furat/' ) === 0 ) {
+				$additional_fields[ str_replace( 'furat/', '', $key ) ] = sanitize_text_field( (string) ( $value ) );
+				unset( $additional_fields[ $key ] );
+			}
+		}
+		$additional_fields['bulding_no'] = sanitize_text_field( $request['billing_address']['furat/bulding_no'] ?? '' );
+		$validation_errors = $this->validate_invoice_type_values( $additional_fields, $request['billing_address']['company'] );
 
 		if ( $validation_errors->has_errors() ) {
-			throw new \Exception( implode( ' ', $validation_errors->get_error_messages() ) );
+			throw new \Exception( implode( '<br>', $validation_errors->get_error_messages() ) );
 		}
 
-		$this->persist_invoice_type_values( $order, $invoice_type, $tax_id, $commercial_reg_no );
+		$this->persist_invoice_type_values( $order, $additional_fields );
 	}
 
 	/**
@@ -232,7 +215,6 @@ class CheckoutFields {
 				),
 			)
 		);
-
 		woocommerce_register_additional_checkout_field(
 			array(
 				'id'         => 'furat/tax_id',
@@ -260,31 +242,54 @@ class CheckoutFields {
 				),
 			)
 		);
+
+		woocommerce_register_additional_checkout_field(
+			array(
+				'id'         => 'furat/bulding_no',
+				'label'      => esc_html__( 'Building Number (for Tax Invoice)', 'furat-for-woocommerce' ),
+				'location'   => 'address',
+				'type'       => 'text',
+				'required'   => false,
+				'attributes' => array(
+					'maxLength' => 4,
+					'pattern'   => '^[0-9]+$'
+				),
+			)
+		);
 	}
 
 	/**
 	 * Validate invoice type values.
 	 *
-	 * @param string $invoice_type Invoice type.
-	 * @param string $tax_id Tax ID.
-	 * @param string $commercial_reg_no Commercial registration number.
+	 * @param array $additional_fields Additional fields.
+	 * @param string $billing_company Billing company name (used for tax invoice validation).
 	 * @return \WP_Error
 	 */
-	private function validate_invoice_type_values( string $invoice_type, string $tax_id, string $commercial_reg_no ): \WP_Error {
+	private function validate_invoice_type_values( array $additional_fields, string|null $billing_company = '' ): \WP_Error {
 		$errors = new \WP_Error();
-
-		if ( 'tax' === $invoice_type ) {
-			if ( empty( $tax_id ) ) {
+		if ( 'tax' === $additional_fields['invoice_type'] ) {
+			if ( empty( $additional_fields['tax_id'] ) ) {
 				$errors->add( 'furat_tax_id_required', esc_html__( 'Please enter your Tax ID.', 'furat-for-woocommerce' ) );
-			} elseif ( ! preg_match( '/^3\d{13}3$/', $tax_id ) ) {
+			} elseif ( ! preg_match( '/^3\d{13}3$/', $additional_fields['tax_id'] ) ) {
 				$errors->add( 'furat_tax_id_invalid', esc_html__( 'Tax ID must be 15 digits, starting and ending with 3.', 'furat-for-woocommerce' ) );
 			}
 
-			if ( empty( $commercial_reg_no ) ) {
+			if ( empty( $additional_fields['commercial_reg_no'] ) ) {
 				$errors->add( 'furat_commercial_reg_no_required', esc_html__( 'Please enter your Commercial Registration Number.', 'furat-for-woocommerce' ) );
-			} elseif ( ! preg_match( '/^7\d{9}$/', $commercial_reg_no ) ) {
+			} elseif ( ! preg_match( '/^7\d{9}$/', $additional_fields['commercial_reg_no'] ) ) {
 				$errors->add( 'furat_commercial_reg_no_invalid', esc_html__( 'Commercial Registration Number must be 10 digits, starting with 7.', 'furat-for-woocommerce' ) );
 			}
+
+			if ( empty( $additional_fields['bulding_no'] ) ) {
+				$errors->add( 'furat_building_no_required', esc_html__( 'Please enter your Building Number.', 'furat-for-woocommerce' ) );
+			} elseif ( ! preg_match( '/^[0-9]+$/', $additional_fields['bulding_no'] ) ) {
+				$errors->add( 'furat_building_no_invalid', esc_html__( 'Building Number must be numeric.', 'furat-for-woocommerce' ) );
+			}
+
+			if ( empty( $billing_company ) ) {
+				$errors->add( 'furat_billing_company_required', esc_html__( 'Please enter your Company Name.', 'furat-for-woocommerce' ) );
+			}
+
 		}
 
 		return $errors;
@@ -294,29 +299,37 @@ class CheckoutFields {
 	 * Persist invoice type values to order meta and user meta.
 	 *
 	 * @param \WC_Order $order Order object.
-	 * @param string    $invoice_type Invoice type.
-	 * @param string    $tax_id Tax ID.
-	 * @param string    $commercial_reg_no Commercial registration number.
+	 * @param array     $additional_fields Additional fields.
+	 * @return void
 	 */
-	private function persist_invoice_type_values( \WC_Order $order, string $invoice_type, string $tax_id, string $commercial_reg_no ): void {
-		$order->update_meta_data( '_furat_invoice_type', $invoice_type );
-		if ( 'tax' === $invoice_type ) {
-			$order->update_meta_data( '_furat_tax_id', $tax_id );
-			$order->update_meta_data( '_furat_commercial_reg_no', $commercial_reg_no );
+	private function persist_invoice_type_values( \WC_Order $order, array $additional_fields): void {
+		$order->update_meta_data( '_furat_invoice_type', $additional_fields['invoice_type'] );
+		$fileds = ['tax_id', 'commercial_reg_no', 'bulding_no'];
+		if ( 'tax' === $additional_fields['invoice_type'] ) {
+			foreach ( $fileds as $field_key ) {
+				if ( isset( $additional_fields[ $field_key ] ) ) {
+					$order->update_meta_data( '_furat_' . $field_key, $additional_fields[ $field_key ] );
+				}
+			}
 		} else {
-			$order->delete_meta_data( '_furat_tax_id' );
-			$order->delete_meta_data( '_furat_commercial_reg_no' );
+			foreach ( $fileds as $field_key ) {
+				$order->delete_meta_data( '_furat_' . $field_key );
+			}
 		}
 
 		if ( is_user_logged_in() ) {
 			$user_id = get_current_user_id();
-			update_user_meta( $user_id, '_furat_invoice_type', $invoice_type );
-			if ( 'tax' === $invoice_type ) {
-				update_user_meta( $user_id, '_furat_tax_id', $tax_id );
-				update_user_meta( $user_id, '_furat_commercial_reg_no', $commercial_reg_no );
+			update_user_meta( $user_id, '_furat_invoice_type', $additional_fields['invoice_type'] );
+			if ( 'tax' === $additional_fields['invoice_type'] ) {
+				foreach ( $fileds as $field_key ) {
+					if ( isset( $additional_fields[ $field_key ] ) ) {
+						update_user_meta( $user_id, '_furat_' . $field_key, $additional_fields[ $field_key ] );
+					}
+				}
 			} else {
-				delete_user_meta( $user_id, '_furat_tax_id' );
-				delete_user_meta( $user_id, '_furat_commercial_reg_no' );
+				foreach ( $fileds as $field_key ) {
+					delete_user_meta( $user_id, '_furat_' . $field_key );
+				}
 			}
 		}
 	}
@@ -339,11 +352,20 @@ class CheckoutFields {
 					 */
 					function toggleTaxInvoiceFields() {
 						if ($('input[name="furat_invoice_type"]:checked').val() === 'tax') {
-							taxInvoiceFields.closest('.form-row').show();
+							taxInvoiceFields.closest('div').show();
 							taxInvoiceFields.prop('required', true);
 						} else {
-							taxInvoiceFields.closest('.form-row').hide();
+							taxInvoiceFields.closest('div').hide();
 							taxInvoiceFields.prop('required', false);
+						}
+
+
+						if ($('#order-furat-invoice_type option:selected').val() === 'tax') {
+							$('#order-furat-tax_id, #order-furat-commercial_reg_no').closest('div').show();
+							$('#order-furat-tax_id, #order-furat-commercial_reg_no').prop('required', true);
+						} else {
+							$('#order-furat-tax_id, #order-furat-commercial_reg_no').closest('div').hide();
+							$('#order-furat-tax_id, #order-furat-commercial_reg_no').prop('required', false);
 						}
 					}
 
@@ -352,6 +374,10 @@ class CheckoutFields {
 
 					// Toggle fields when a radio button is changed.
 					invoiceTypeRadios.on('change', function() {
+						toggleTaxInvoiceFields();
+					});
+
+					$('#order-furat-invoice_type').on('change', function() {
 						toggleTaxInvoiceFields();
 					});
 

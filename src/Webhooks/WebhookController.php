@@ -20,18 +20,28 @@ use WP_REST_Response;
  * Receives Furat webhooks and routes them to background handlers.
  */
 class WebhookController {
+	// Verifier used to validate webhook signatures.
 	private SignatureVerifier $verifier;
+	// Queue manager for async event processing.
 	private QueueManager $queue;
+	// History repository for logging webhook events.
 	private SyncHistoryRepository $history;
+	// Logger for recording errors and diagnostics.
 	private Logger $logger;
 
+	// Resolve webhook handler dependencies.
 	public function __construct( Container $container ) {
+		// Resolve the signature verifier from the container.
 		$this->verifier = $container->get( SignatureVerifier::class );
+		// Resolve the queue manager from the container.
 		$this->queue    = $container->get( QueueManager::class );
+		// Resolve the history repository from the container.
 		$this->history  = $container->get( SyncHistoryRepository::class );
+		// Resolve the logger from the container.
 		$this->logger   = $container->get( Logger::class );
 	}
 
+	// Register the webhook REST endpoint and event handler.
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
 		add_action( QueueManager::WEBHOOK, array( $this, 'process_event' ), 10, 2 );

@@ -1,6 +1,6 @@
 <?php
 /**
- * Furat item API service.
+ * Furat item API service. Service that talks to the remote item endpoints.
  *
  * @package FuratWooCommerce\Services
  */
@@ -12,27 +12,45 @@ use FuratWooCommerce\API\ApiResponse;
 use FuratWooCommerce\API\EndpointRegistry;
 
 class ItemService {
+	// Endpoint helper for item-specific paths.
 	private EndpointRegistry $endpoints;
 
+	// Store the API client and initialize the endpoint helper.
 	public function __construct( private readonly ApiClient $client ) {
+		// Create the endpoint registry used for item requests.
 		$this->endpoints = new EndpointRegistry();
 	}
 
+	/**
+	 * List all remote items.
+	 *
+	 * @return ApiResponse The remote API response.
+	 */
 	public function list(): ApiResponse {
+		// Fetch the item collection endpoint.
 		return $this->client->get( EndpointRegistry::ITEMS );
 	}
 
 	/**
-	 * @param array<string, mixed> $payload Payload.
+	 * Create a remote item.
+	 *
+	 * @param array<string, mixed> $payload Item payload data.
+	 * @return ApiResponse The remote API response.
 	 */
 	public function create( array $payload ): ApiResponse {
+		// Send the payload to the item creation endpoint.
 		return $this->client->post( EndpointRegistry::ITEMS, $payload );
 	}
 
 	/**
-	 * @param array<string, mixed> $payload Payload.
+	 * Update a remote item by its Furat ID.
+	 *
+	 * @param int|string $furat_id The remote item ID.
+	 * @param array<string, mixed> $payload Item payload data.
+	 * @return ApiResponse The remote API response.
 	 */
 	public function update( int|string $furat_id, array $payload ): ApiResponse {
+		// Send the payload to the item update endpoint.
 		return $this->client->put( $this->endpoints->item( $furat_id ), $payload );
 	}
 }

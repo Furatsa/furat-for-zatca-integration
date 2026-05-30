@@ -11,17 +11,30 @@ use FuratWooCommerce\API\ApiClient;
 use FuratWooCommerce\API\ApiResponse;
 use FuratWooCommerce\API\EndpointRegistry;
 
+// Service that talks to the remote customer endpoints.
 class CustomerService {
+	// Low-level API client used for all customer requests.
 	public function __construct( private readonly ApiClient $client ) {}
 
+	/**
+	 * Search for a customer by name.
+	 *
+	 * @param string $name The lookup name.
+	 * @return ApiResponse The remote API response.
+	 */
 	public function search( string $name ): ApiResponse {
+		// Send a GET request to the customer search endpoint.
 		return $this->client->get( EndpointRegistry::CUSTOMERS_SEARCH, array( 'name' => $name ) );
 	}
 
 	/**
-	 * @param array<string, mixed> $payload Payload.
+	 * Create a new customer.
+	 *
+	 * @param array<string, mixed> $payload Customer payload data.
+	 * @return ApiResponse The remote API response.
 	 */
 	public function create( array $payload ): ApiResponse {
+		// Send a POST request to create the customer remotely.
 		return $this->client->post( EndpointRegistry::CUSTOMERS_CREATE, $payload );
 	}
 }

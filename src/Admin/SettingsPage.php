@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce settings tab.
+ * WooCommerce settings tab. Renders and saves the plugin settings tab inside WooCommerce settings.
  *
  * @package FuratWooCommerce\Admin
  */
@@ -16,24 +16,38 @@ use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
 
 class SettingsPage {
+	// Stored plugin settings.
 	private SettingsRepository $settings;
+	// API client used for fetching remote reference data.
 	private ApiClient $api;
+	// Logger for settings-related warnings.
 	private Logger $logger;
 
+	// Resolve page dependencies from the container.
 	public function __construct( Container $container ) {
+		// Resolve settings from the container.
 		$this->settings = $container->get( SettingsRepository::class );
+		// Resolve API client from the container.
 		$this->api      = $container->get( ApiClient::class );
+		// Resolve logger from the container.
 		$this->logger   = $container->get( Logger::class );
 	}
 
+	// Register the WooCommerce settings tab and related output hooks.
 	public function register(): void {
+		// Add the Furat settings tab.
 		add_filter( 'woocommerce_settings_tabs_array', array( $this, 'add_tab' ), 50 );
+		// Render the settings page content.
 		add_action( 'woocommerce_settings_tabs_furat', array( $this, 'render' ) );
+		// Save the settings when WooCommerce updates the tab.
 		add_action( 'woocommerce_update_options_furat', array( $this, 'save' ) );
+		// Print the tax-code helper script in the admin footer.
 		add_action( 'admin_footer', array( $this, 'print_tax_code_script' ), 1 );
 	}
 
 	/**
+	 * Add the Furat tab to WooCommerce settings.
+	 *
 	 * @param array<string, string> $tabs Tabs.
 	 * @return array<string, string>
 	 */
@@ -42,6 +56,11 @@ class SettingsPage {
 		return $tabs;
 	}
 
+	/**
+	 * Render the Furat settings page.
+	 *
+	 * @return void
+	 */
 	public function render(): void {
 		$values = $this->settings->all();
 		$fields = $this->fields( $values );
@@ -73,6 +92,11 @@ class SettingsPage {
 		<?php
 	}
 
+	/**
+	 * Save the Furat settings from the WooCommerce settings form.
+	 *
+	 * @return void
+	 */
 	public function save(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
@@ -85,6 +109,8 @@ class SettingsPage {
 	}
 
 	/**
+	 * Build the field definitions used by the settings page.
+	 *
 	 * @param array<string, mixed> $values Current values.
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -131,8 +157,11 @@ class SettingsPage {
 	}
 
 	/**
+	 * Render a single settings field based on its type.
+	 *
 	 * @param array<string, mixed> $field Field.
 	 * @param mixed                $value Value.
+	 * @return void
 	 */
 	private function render_field( string $key, array $field, mixed $value ): void {
 		$name = 'furat_wc_settings[' . esc_attr( $key ) . ']';
@@ -170,6 +199,11 @@ class SettingsPage {
 		printf( '<input class="regular-text" type="%s" id="%s" name="%s" value="%s" />', esc_attr( $type ), esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ) );
 	}
 
+	/**
+	 * Print the admin script that keeps tax code options in sync.
+	 *
+	 * @return void
+	 */
 	public function print_tax_code_script(): void {
 		if ( ! $this->is_furat_settings_screen() ) {
 			return;
@@ -379,6 +413,7 @@ JS;
 		echo '<script type="text/javascript">' . $script . '</script>';
 	}
 
+	// Build the available tax type select options.
 	private function tax_type_options(): array {
 		return array(
 			''  => __( 'Select tax type', 'furat-for-woocommerce' ),
@@ -389,6 +424,7 @@ JS;
 		);
 	}
 
+	// Seed the tax code select options with the current value when present.
 	private function tax_code_seed_options( string $current ): array {
 		$options = array( '' => __( 'Select tax code', 'furat-for-woocommerce' ) );
 		if ( '' !== $current ) {
@@ -398,6 +434,8 @@ JS;
 	}
 
 	/**
+	 * Load payment type options for the settings screen.
+	 *
 	 * @return array<string, string>
 	 */
 	private function payment_type_options(): array {
@@ -450,6 +488,8 @@ JS;
 	}
 
 	/**
+	 * Load currency options for the settings screen.
+	 *
 	 * @return array<string, string>
 	 */
 	private function currency_options(): array {
@@ -501,6 +541,7 @@ JS;
 		return $options;
 	}
 
+	// Check whether the current admin page is the Furat settings screen.
 	private function is_furat_settings_screen(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! is_admin() || ! isset( $_GET['page'], $_GET['tab'] ) ) {

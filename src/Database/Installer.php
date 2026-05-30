@@ -1,33 +1,36 @@
 <?php
 /**
- * Database installer.
+ * Database installer. Creates and upgrades the plugin database schema.
  *
  * @package FuratWooCommerce\Database
  */
 
 namespace FuratWooCommerce\Database;
 
-/**
- * Creates and upgrades the plugin database schema.
- */
 class Installer {
+	// Current database schema version number.
 	public const DB_VERSION = '0.1.1';
 
 	/**
-	 * Create or update the custom tables used by sync history and tax metadata.
+	 * Create or update the database tables needed by the plugin.
+	 *
+	 * @return void
 	 */
 	public function install(): void {
 		global $wpdb;
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-		// Keep table names centralized so every schema change targets the same prefix.
+		// Get the charset and collation for the tables.
 		$charset_collate = $wpdb->get_charset_collate();
+		// Define the table name for sync history.
 		$history_table   = $wpdb->prefix . 'furat_wc_sync_history';
+		// Define the table name for failed jobs.
 		$failed_table    = $wpdb->prefix . 'furat_wc_failed_jobs';
+		// Define the table name for tax rate metadata.
 		$tax_meta_table  = $wpdb->prefix . 'furat_wc_tax_rate_meta';
 
-		// Store the sync history records that power admin troubleshooting.
+		// Create the sync history table for tracking all sync attempts.
 		dbDelta(
 			"CREATE TABLE {$history_table} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -47,7 +50,7 @@ class Installer {
 			) {$charset_collate};"
 		);
 
-		// Store failed attempts separately so they can be retried or audited later.
+		// Create the failed jobs table for storing attempts that need retry or audit.
 		dbDelta(
 			"CREATE TABLE {$failed_table} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -67,7 +70,8 @@ class Installer {
 			) {$charset_collate};"
 		);
 
-		// Cache tax-rate metadata locally instead of recalculating it on every request.
+		// Create the tax rate metadata table to cache tax information locally.
+		// This avoids recalculating tax data on every invoice creation.
 		dbDelta(
 			"CREATE TABLE {$tax_meta_table} (
 				tax_rate_id bigint(20) unsigned NOT NULL,
@@ -79,6 +83,7 @@ class Installer {
 			) {$charset_collate};"
 		);
 
+		// Persist the current schema version in WordPress options.
 		update_option( 'furat_wc_db_version', self::DB_VERSION );
 	}
 }
