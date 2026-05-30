@@ -93,6 +93,39 @@ class InvoicePayloadMapper {
 			);
 		}
 
+		// Map any order coupons into discount entries.
+		foreach ( $order->get_items( 'coupon' ) as $coupon_item ) {
+			/** @var \WC_Order_Item_Coupon $coupon_item */
+			$discount_total = (float) wc_format_decimal( $coupon_item->get_discount() );
+			if ( $discount_total <= 0 ) {
+				continue;
+			}
+
+			// Coupon tax (if any) and derived percentage.
+			$discount_tax = (float) wc_format_decimal( $coupon_item->get_discount_tax() );
+			$discount_tax_percent = $this->get_tax_percent_from_totals( $discount_total, $discount_tax, $default_tax_rate );
+
+			$reason_code = (string) $coupon_item->get_code();
+
+			// Use a translatable label including the coupon code.
+			$reason = sprintf( __( 'Coupon: %s', 'furat-for-woocommerce' ), $reason_code );
+
+			$discounts_charges[] = array(
+				'type'               => 'discount',
+				'value_type'         => 'fixed',
+				'value'              => $discount_total,
+				'reason'             => $reason,
+				'tax_type'           => $default_tax_type,
+				'tax_code'           => $default_tax_code,
+				'tax_description'    => $default_tax_description,
+				'vat_percentage'     => $discount_tax_percent,
+				'tax_percentage'     => $discount_tax_percent,
+				'amount'             => $discount_total,
+				'calculated_amount'  => $discount_total,
+				'is_item_discount'   => false,
+			);
+		}
+
 		// Build payment and transaction structures for the invoice.
 		$payments    = array( $this->get_payment_schedule( $order ) );
 		$transaction = $this->get_transaction_payload( $order, $created_timestamp );
