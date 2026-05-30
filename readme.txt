@@ -1,5 +1,6 @@
 === Furat for Zatca Integration ===
 Contributors: Ibrahim Abotaleb
+Text Domain: furat-for-zatca-integration
 Requires at least: 6.5
 Requires PHP: 8.2
 Tested up to: 7.0
