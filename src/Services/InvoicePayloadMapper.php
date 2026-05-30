@@ -81,7 +81,7 @@ class InvoicePayloadMapper {
 				'type'               => 'charge',
 				'value_type'         => 'fixed',
 				'value'              => $shipping_total,
-				'reason'             => __( 'Shipping', 'furat-for-woocommerce' ),
+				'reason'             => __( 'Shipping', 'furat-for-zatca-integration' ),
 				'tax_type'           => 'S',
 				'tax_code'           => $default_tax_code,
 				'tax_description'    => $default_tax_description,
@@ -109,7 +109,7 @@ class InvoicePayloadMapper {
 
 			// Use a translatable label including the coupon code.
 			/* translators: %s: coupon code */
-			$reason = sprintf( __( 'Coupon: %s', 'furat-for-woocommerce' ), $reason_code );
+			$reason = sprintf( __( 'Coupon: %s', 'furat-for-zatca-integration' ), $reason_code );
 
 			$discounts_charges[] = array(
 				'type'               => 'discount',
@@ -242,7 +242,7 @@ class InvoicePayloadMapper {
 			'vat'              => $vat,
 			'price_before_vat' => $total_before_vat,
 			'price_after_vat'  => $total_after_vat,
-			'description'      => __( 'Full payment', 'furat-for-woocommerce' ),
+			'description'      => __( 'Full payment', 'furat-for-zatca-integration' ),
 			'is_include_tax'   => 0,
 			'percentage'       => 100,
 			'total'            => $total_after_vat,

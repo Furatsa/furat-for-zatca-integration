@@ -37,7 +37,7 @@ class ToolsPage {
 
 	// Register the tools submenu under WooCommerce.
 	public function menu(): void {
-		add_submenu_page( 'woocommerce', __( 'Furat Tools', 'furat-for-woocommerce' ), __( 'Furat Tools', 'furat-for-woocommerce' ), 'manage_woocommerce', 'furat-wc-tools', array( $this, 'render' ) );
+		add_submenu_page( 'woocommerce', __( 'Furat Tools', 'furat-for-zatca-integration' ), __( 'Furat Tools', 'furat-for-zatca-integration' ), 'manage_woocommerce', 'furat-wc-tools', array( $this, 'render' ) );
 	}
 
 	/**
@@ -65,40 +65,40 @@ class ToolsPage {
 	public function render(): void {
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Furat Tools', 'furat-for-woocommerce' ); ?></h1>
-			<h2><?php esc_html_e( 'Health Check', 'furat-for-woocommerce' ); ?></h2>
+			<h1><?php esc_html_e( 'Furat Tools', 'furat-for-zatca-integration' ); ?></h1>
+			<h2><?php esc_html_e( 'Health Check', 'furat-for-zatca-integration' ); ?></h2>
 			<?php $bulk_count = filter_input( INPUT_GET, 'furat_bulk_count', FILTER_VALIDATE_INT ); ?>
 			<?php if ( $bulk_count ) : ?>
 				<div class="notice notice-success"><p><?php
 									/* translators: %d: number of queued jobs */
 									// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 									/* translators: %s: Number of queued jobs */
-									echo esc_html( sprintf( __( 'Queued %d Furat jobs.', 'furat-for-woocommerce' ), $bulk_count ) );
+									echo esc_html( sprintf( __( 'Queued %d Furat jobs.', 'furat-for-zatca-integration' ), $bulk_count ) );
 									?></p></div>
 			<?php endif; ?>
 			<ul>
-				<li><?php echo esc_html( class_exists( 'WooCommerce' ) ? __( 'WooCommerce: available', 'furat-for-woocommerce' ) : __( 'WooCommerce: missing', 'furat-for-woocommerce' ) ); ?></li>
-				<li><?php echo esc_html( function_exists( 'as_enqueue_async_action' ) ? __( 'Action Scheduler: available', 'furat-for-woocommerce' ) : __( 'Action Scheduler: missing', 'furat-for-woocommerce' ) ); ?></li>
-				<li><?php echo esc_html( $this->settings->api_token() ? __( 'API token: configured', 'furat-for-woocommerce' ) : __( 'API token: missing', 'furat-for-woocommerce' ) ); ?></li>
-				<li><?php echo esc_html( $this->settings->webhook_secret() ? __( 'Webhook secret: configured', 'furat-for-woocommerce' ) : __( 'Webhook secret: missing', 'furat-for-woocommerce' ) ); ?></li>
+				<li><?php echo esc_html( class_exists( 'WooCommerce' ) ? __( 'WooCommerce: available', 'furat-for-zatca-integration' ) : __( 'WooCommerce: missing', 'furat-for-zatca-integration' ) ); ?></li>
+				<li><?php echo esc_html( function_exists( 'as_enqueue_async_action' ) ? __( 'Action Scheduler: available', 'furat-for-zatca-integration' ) : __( 'Action Scheduler: missing', 'furat-for-zatca-integration' ) ); ?></li>
+				<li><?php echo esc_html( $this->settings->api_token() ? __( 'API token: configured', 'furat-for-zatca-integration' ) : __( 'API token: missing', 'furat-for-zatca-integration' ) ); ?></li>
+				<li><?php echo esc_html( $this->settings->webhook_secret() ? __( 'Webhook secret: configured', 'furat-for-zatca-integration' ) : __( 'Webhook secret: missing', 'furat-for-zatca-integration' ) ); ?></li>
 				<li><?php echo esc_html( 'Webhook URL: ' . rest_url( 'furat/v1/webhook' ) ); ?></li>
 			</ul>
-			<h2><?php esc_html_e( 'Bulk Sync', 'furat-for-woocommerce' ); ?></h2>
+			<h2><?php esc_html_e( 'Bulk Sync', 'furat-for-zatca-integration' ); ?></h2>
 			<p>
-				<?php foreach ( array( 'customers' => __( 'Customers', 'furat-for-woocommerce' ), 'products' => __( 'Products', 'furat-for-woocommerce' ), 'orders' => __( 'Orders / Invoices', 'furat-for-woocommerce' ), 'payments' => __( 'Payments', 'furat-for-woocommerce' ) ) as $type => $label ) : ?>
+				<?php foreach ( array( 'customers' => __( 'Customers', 'furat-for-zatca-integration' ), 'products' => __( 'Products', 'furat-for-zatca-integration' ), 'orders' => __( 'Orders / Invoices', 'furat-for-zatca-integration' ), 'payments' => __( 'Payments', 'furat-for-zatca-integration' ) ) as $type => $label ) : ?>
 					<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_bulk_sync&type=' . $type ), 'furat_wc_bulk_sync' ) ); ?>"><?php echo esc_html( $label ); ?></a>
 				<?php endforeach; ?>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_export_history' ), 'furat_wc_export_history' ) ); ?>"><?php esc_html_e( 'Export history', 'furat-for-woocommerce' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_export_history' ), 'furat_wc_export_history' ) ); ?>"><?php esc_html_e( 'Export history', 'furat-for-zatca-integration' ); ?></a>
 			</p>
-			<h2><?php esc_html_e( 'Cache Management', 'furat-for-woocommerce' ); ?></h2>
+			<h2><?php esc_html_e( 'Cache Management', 'furat-for-zatca-integration' ); ?></h2>
 			<p>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=tax_constants' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Tax Constants Cache', 'furat-for-woocommerce' ); ?></a>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=currencies' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Currencies Cache', 'furat-for-woocommerce' ); ?></a>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=payment_types' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Payment Types Cache', 'furat-for-woocommerce' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=tax_constants' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Tax Constants Cache', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=currencies' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Currencies Cache', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=payment_types' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Payment Types Cache', 'furat-for-zatca-integration' ); ?></a>
 			</p>
-			<h2><?php esc_html_e( 'Sync History', 'furat-for-woocommerce' ); ?></h2>
+			<h2><?php esc_html_e( 'Sync History', 'furat-for-zatca-integration' ); ?></h2>
 			<?php $this->render_rows( $this->history->latest( false, 25 ) ); ?>
-			<h2><?php esc_html_e( 'Failed Jobs', 'furat-for-woocommerce' ); ?></h2>
+			<h2><?php esc_html_e( 'Failed Jobs', 'furat-for-zatca-integration' ); ?></h2>
 			<?php $this->render_rows( $this->history->latest( true, 25 ) ); ?>
 		</div>
 		<?php
@@ -113,7 +113,7 @@ class ToolsPage {
 	private function render_rows( array $rows ): void {
 		echo '<table class="widefat striped"><thead><tr><th>ID</th><th>Entity</th><th>Operation</th><th>Status</th><th>Furat ID</th><th>Attempts</th><th>Message</th><th>Updated</th></tr></thead><tbody>';
 		if ( ! $rows ) {
-			echo '<tr><td colspan="8">' . esc_html__( 'No rows found.', 'furat-for-woocommerce' ) . '</td></tr>';
+			echo '<tr><td colspan="8">' . esc_html__( 'No rows found.', 'furat-for-zatca-integration' ) . '</td></tr>';
 		}
 		foreach ( $rows as $row ) {
 			printf(

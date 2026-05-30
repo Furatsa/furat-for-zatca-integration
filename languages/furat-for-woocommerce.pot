@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Furat for Zatca Integration 0.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/furat-for-woocommerce\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/furat-for-zatca-integration\n"
 "Last-Translator: Ibrahim Abotaleb <admin@mrkindy.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -12,14 +12,14 @@ msgstr ""
 "POT-Creation-Date: 2026-05-30T21:19:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.6.0\n"
-"X-Domain: furat-for-woocommerce\n"
+"X-Domain: furat-for-zatca-integration\n"
 
 #. Plugin Name of the plugin
 msgid "Furat for Zatca Integration"
 msgstr ""
 
 #. Plugin URI of the plugin
-msgid "https://furat.sa/furat-for-woocommerce"
+msgid "https://furat.sa/furat-for-zatca-integration"
 msgstr ""
 
 #. Description of the plugin
@@ -30,7 +30,7 @@ msgstr ""
 msgid "Furat Team"
 msgstr ""
 
-#: furat-for-woocommerce.php:41
+#: furat-for-zatca-integration.php:41
 msgid "Furat WooCommerce Integration requires PHP 8.2 or newer."
 msgstr ""
 

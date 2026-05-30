@@ -1,6 +1,6 @@
 # Installation
 
-1. Copy `furat-for-woocommerce` to `wp-content/plugins/`.
+1. Copy `furat-for-zatca-integration` to `wp-content/plugins/`.
 2. Ensure WooCommerce is installed and active.
 3. Activate `Furat WooCommerce Integration`.
 4. Open `WooCommerce > Settings > Furat`.

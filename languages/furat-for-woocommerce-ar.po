@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Furat for Zatca Integration 0.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/furat-for-woocommerce\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/furat-for-zatca-integration\n"
 "Last-Translator: Ibrahim Abotaleb <admin@mrkindy.com>\n"
 "Language-Team: Arabic\n"
 "Language: ar\n"
@@ -10,15 +10,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 "X-Generator: WP-CLI 2.6.0\n"
-"X-Domain: furat-for-woocommerce\n"
+"X-Domain: furat-for-zatca-integration\n"
 
 #. Plugin Name of the plugin
 msgid "Furat for Zatca Integration"
 msgstr "فرات للربط مع زاتكا"
 
 #. Plugin URI of the plugin
-msgid "https://furat.sa/furat-for-woocommerce"
-msgstr "https://furat.sa/furat-for-woocommerce"
+msgid "https://furat.sa/furat-for-zatca-integration"
+msgstr "https://furat.sa/furat-for-zatca-integration"
 
 #. Description of the plugin
 msgid "Synchronizes WooCommerce customers, items, invoices, payments, and refunds with the Furat billing API."
@@ -28,7 +28,7 @@ msgstr "مزامنة عملاء ووكومرس، الأصناف، الفواتي
 msgid "Furat Team"
 msgstr "فريق فرات"
 
-#: furat-for-woocommerce.php:41
+#: furat-for-zatca-integration.php:41
 msgid "Furat WooCommerce Integration requires PHP 8.2 or newer."
 msgstr "يتطلب تكامل فرات مع ووكومرس إصدار PHP 8.2 أو أحدث."
 

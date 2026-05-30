@@ -11,7 +11,7 @@ use FuratWooCommerce\SettingsRepository;
 
 class Logger {
 	// Identifier used to mark all logs from this plugin.
-	private const SOURCE = 'furat-for-woocommerce';
+	private const SOURCE = 'furat-for-zatca-integration';
 
 	// Store settings for checking debug mode.
 	private readonly SettingsRepository $settings;
@@ -94,7 +94,7 @@ class Logger {
 		}
 
 		// Fall back to PHP error_log when WooCommerce logger is not available.
-		error_log( '[furat-for-woocommerce] ' . $level . ': ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		error_log( '[furat-for-zatca-integration] ' . $level . ': ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 	}
 }
 

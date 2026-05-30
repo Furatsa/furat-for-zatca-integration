@@ -133,13 +133,13 @@ class PaymentGatewayFields {
 
 		$options = $this->get_payment_type_options();
 		if ( empty( $options ) ) {
-			$options = array( '' => __( 'Use default (unable to load types)', 'furat-for-woocommerce' ) );
+			$options = array( '' => __( 'Use default (unable to load types)', 'furat-for-zatca-integration' ) );
 		}
 
 		$fields['furat_payment_type_id'] = array(
-			'title'       => __( 'Furat payment type', 'furat-for-woocommerce' ),
+			'title'       => __( 'Furat payment type', 'furat-for-zatca-integration' ),
 			'type'        => 'select',
-			'description' => __( 'Used when syncing payments/invoices to Furat.', 'furat-for-woocommerce' ),
+			'description' => __( 'Used when syncing payments/invoices to Furat.', 'furat-for-zatca-integration' ),
 			'desc_tip'    => true,
 			'options'     => $options,
 			'default'     => '',
@@ -205,7 +205,7 @@ class PaymentGatewayFields {
 			$list = $data;
 		}
 
-		$options = array( '' => __( 'Use default', 'furat-for-woocommerce' ) );
+		$options = array( '' => __( 'Use default', 'furat-for-zatca-integration' ) );
 		foreach ( $list as $item ) {
 			if ( ! is_array( $item ) ) {
 				continue;
@@ -223,7 +223,7 @@ class PaymentGatewayFields {
 			}
 
 				/* translators: %s: Payment type ID */
-				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-for-woocommerce' ), $id );
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-for-zatca-integration' ), $id );
 			$options[ $id ] = $label;
 		}
 

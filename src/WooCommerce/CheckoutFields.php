@@ -69,19 +69,19 @@ class CheckoutFields {
 		woocommerce_register_additional_checkout_field(
 			array(
 				'id'        => 'furat/invoice_type',
-				'label'     => esc_html__( 'Invoice Type', 'furat-for-woocommerce' ),
+				'label'     => esc_html__( 'Invoice Type', 'furat-for-zatca-integration' ),
 				'location'  => 'order',
 				'type'      => 'select',
 				'required'  => true,
-				'optionalLabel' => esc_html__( 'Invoice Type (required)', 'furat-for-woocommerce' ),
+				'optionalLabel' => esc_html__( 'Invoice Type (required)', 'furat-for-zatca-integration' ),
 				'options'   => array(
 					array(
 						'value' => 'simplified',
-						'label' => esc_html__( 'Simplified Invoice', 'furat-for-woocommerce' ),
+						'label' => esc_html__( 'Simplified Invoice', 'furat-for-zatca-integration' ),
 					),
 					array(
 						'value' => 'tax',
-						'label' => esc_html__( 'Tax Invoice', 'furat-for-woocommerce' ),
+						'label' => esc_html__( 'Tax Invoice', 'furat-for-zatca-integration' ),
 					),
 				),
 			)
@@ -89,7 +89,7 @@ class CheckoutFields {
 		woocommerce_register_additional_checkout_field(
 			array(
 				'id'         => 'furat/tax_id',
-				'label'      => esc_html__( 'Tax ID (for Tax Invoice)', 'furat-for-woocommerce' ),
+				'label'      => esc_html__( 'Tax ID (for Tax Invoice)', 'furat-for-zatca-integration' ),
 				'location'   => 'order',
 				'type'       => 'text',
 				'required'   => false,
@@ -103,7 +103,7 @@ class CheckoutFields {
 		woocommerce_register_additional_checkout_field(
 			array(
 				'id'         => 'furat/commercial_reg_no',
-				'label'      => esc_html__( 'Commercial Registration Number (for Tax Invoice)', 'furat-for-woocommerce' ),
+				'label'      => esc_html__( 'Commercial Registration Number (for Tax Invoice)', 'furat-for-zatca-integration' ),
 				'location'   => 'order',
 				'type'       => 'text',
 				'required'   => false,
@@ -117,7 +117,7 @@ class CheckoutFields {
 		woocommerce_register_additional_checkout_field(
 			array(
 				'id'         => 'furat/bulding_no',
-				'label'      => esc_html__( 'Building Number (for Tax Invoice)', 'furat-for-woocommerce' ),
+				'label'      => esc_html__( 'Building Number (for Tax Invoice)', 'furat-for-zatca-integration' ),
 				'location'   => 'address',
 				'type'       => 'text',
 				'required'   => false,
@@ -140,25 +140,25 @@ class CheckoutFields {
 		$errors = new \WP_Error();
 		if ( 'tax' === $additional_fields['invoice_type'] ) {
 			if ( empty( $additional_fields['tax_id'] ) ) {
-				$errors->add( 'furat_tax_id_required', esc_html__( 'Please enter your Tax ID.', 'furat-for-woocommerce' ) );
+				$errors->add( 'furat_tax_id_required', esc_html__( 'Please enter your Tax ID.', 'furat-for-zatca-integration' ) );
 			} elseif ( ! preg_match( '/^3\d{13}3$/', $additional_fields['tax_id'] ) ) {
-				$errors->add( 'furat_tax_id_invalid', esc_html__( 'Tax ID must be 15 digits, starting and ending with 3.', 'furat-for-woocommerce' ) );
+				$errors->add( 'furat_tax_id_invalid', esc_html__( 'Tax ID must be 15 digits, starting and ending with 3.', 'furat-for-zatca-integration' ) );
 			}
 
 			if ( empty( $additional_fields['commercial_reg_no'] ) ) {
-				$errors->add( 'furat_commercial_reg_no_required', esc_html__( 'Please enter your Commercial Registration Number.', 'furat-for-woocommerce' ) );
+				$errors->add( 'furat_commercial_reg_no_required', esc_html__( 'Please enter your Commercial Registration Number.', 'furat-for-zatca-integration' ) );
 			} elseif ( ! preg_match( '/^7\d{9}$/', $additional_fields['commercial_reg_no'] ) ) {
-				$errors->add( 'furat_commercial_reg_no_invalid', esc_html__( 'Commercial Registration Number must be 10 digits, starting with 7.', 'furat-for-woocommerce' ) );
+				$errors->add( 'furat_commercial_reg_no_invalid', esc_html__( 'Commercial Registration Number must be 10 digits, starting with 7.', 'furat-for-zatca-integration' ) );
 			}
 
 			if ( empty( $additional_fields['bulding_no'] ) ) {
-				$errors->add( 'furat_building_no_required', esc_html__( 'Please enter your Building Number.', 'furat-for-woocommerce' ) );
+				$errors->add( 'furat_building_no_required', esc_html__( 'Please enter your Building Number.', 'furat-for-zatca-integration' ) );
 			} elseif ( ! preg_match( '/^[0-9]+$/', $additional_fields['bulding_no'] ) ) {
-				$errors->add( 'furat_building_no_invalid', esc_html__( 'Building Number must be numeric.', 'furat-for-woocommerce' ) );
+				$errors->add( 'furat_building_no_invalid', esc_html__( 'Building Number must be numeric.', 'furat-for-zatca-integration' ) );
 			}
 
 			if ( empty( $billing_company ) ) {
-				$errors->add( 'furat_billing_company_required', esc_html__( 'Please enter your Company Name.', 'furat-for-woocommerce' ) );
+				$errors->add( 'furat_billing_company_required', esc_html__( 'Please enter your Company Name.', 'furat-for-zatca-integration' ) );
 			}
 
 		}

@@ -52,7 +52,7 @@ class SettingsPage {
 	 * @return array<string, string>
 	 */
 	public function add_tab( array $tabs ): array {
-		$tabs['furat'] = __( 'Furat', 'furat-for-woocommerce' );
+		$tabs['furat'] = __( 'Furat', 'furat-for-zatca-integration' );
 		return $tabs;
 	}
 
@@ -70,7 +70,7 @@ class SettingsPage {
 			$fields  = array_intersect_key( $fields, array_flip( $allowed ) );
 		}
 		?>
-		<h2><?php esc_html_e( 'Furat Integration', 'furat-for-woocommerce' ); ?></h2>
+		<h2><?php esc_html_e( 'Furat Integration', 'furat-for-zatca-integration' ); ?></h2>
 		<table class="form-table" role="presentation">
 			<?php foreach ( $fields as $key => $field ) : ?>
 				<tr>
@@ -81,11 +81,11 @@ class SettingsPage {
 		</table>
 		<p>
 			<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_test_connection' ), 'furat_wc_test_connection' ) ); ?>">
-				<?php esc_html_e( 'Test Connection', 'furat-for-woocommerce' ); ?>
+				<?php esc_html_e( 'Test Connection', 'furat-for-zatca-integration' ); ?>
 			</a>
 			<?php if ( $is_connected ) : ?>
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=furat-wc-tools' ) ); ?>">
-				<?php esc_html_e( 'Furat Tools', 'furat-for-woocommerce' ); ?>
+				<?php esc_html_e( 'Furat Tools', 'furat-for-zatca-integration' ); ?>
 			</a>
 			<?php endif; ?>
 		</p>
@@ -116,44 +116,44 @@ class SettingsPage {
 	 */
 	private function fields( array $values ): array {
 		return array(
-			'enabled'                 => array( 'label' => __( 'Enable integration', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
-			'api_base_url'            => array( 'label' => __( 'API Base URL', 'furat-for-woocommerce' ), 'type' => 'url' ),
-			'api_token'               => array( 'label' => __( 'API Key / Token', 'furat-for-woocommerce' ), 'type' => 'password' ),
-			'sync_mode'               => array( 'label' => __( 'Sync mode', 'furat-for-woocommerce' ), 'type' => 'select', 'options' => array( 'manual' => 'Manual', 'automatic' => 'Automatic' ) ),
-			'debug_mode'    		  => array( 'label' => __( 'Enable debug mode', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
-			'enable_customer_sync'    => array( 'label' => __( 'Enable customer sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
-			'enable_item_sync'        => array( 'label' => __( 'Enable item sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
-			'enable_invoice_sync'     => array( 'label' => __( 'Enable invoice sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
-			'enable_payment_sync'     => array( 'label' => __( 'Enable payment/refund sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
-			'webhook_secret'          => array( 'label' => __( 'Webhook secret', 'furat-for-woocommerce' ), 'type' => 'password' ),
-			'default_tax_rate'        => array( 'label' => __( 'Default tax rate', 'furat-for-woocommerce' ), 'type' => 'number' ),
+			'enabled'                 => array( 'label' => __( 'Enable integration', 'furat-for-zatca-integration' ), 'type' => 'checkbox' ),
+			'api_base_url'            => array( 'label' => __( 'API Base URL', 'furat-for-zatca-integration' ), 'type' => 'url' ),
+			'api_token'               => array( 'label' => __( 'API Key / Token', 'furat-for-zatca-integration' ), 'type' => 'password' ),
+			'sync_mode'               => array( 'label' => __( 'Sync mode', 'furat-for-zatca-integration' ), 'type' => 'select', 'options' => array( 'manual' => 'Manual', 'automatic' => 'Automatic' ) ),
+			'debug_mode'    		  => array( 'label' => __( 'Enable debug mode', 'furat-for-zatca-integration' ), 'type' => 'checkbox' ),
+			'enable_customer_sync'    => array( 'label' => __( 'Enable customer sync', 'furat-for-zatca-integration' ), 'type' => 'checkbox' ),
+			'enable_item_sync'        => array( 'label' => __( 'Enable item sync', 'furat-for-zatca-integration' ), 'type' => 'checkbox' ),
+			'enable_invoice_sync'     => array( 'label' => __( 'Enable invoice sync', 'furat-for-zatca-integration' ), 'type' => 'checkbox' ),
+			'enable_payment_sync'     => array( 'label' => __( 'Enable payment/refund sync', 'furat-for-zatca-integration' ), 'type' => 'checkbox' ),
+			'webhook_secret'          => array( 'label' => __( 'Webhook secret', 'furat-for-zatca-integration' ), 'type' => 'password' ),
+			'default_tax_rate'        => array( 'label' => __( 'Default tax rate', 'furat-for-zatca-integration' ), 'type' => 'number' ),
 			'default_tax_type'        => array(
-				'label'   => __( 'Default tax type', 'furat-for-woocommerce' ),
+				'label'   => __( 'Default tax type', 'furat-for-zatca-integration' ),
 				'type'    => 'select',
 				'options' => $this->tax_type_options(),
 			),
 			'default_tax_code'        => array(
-				'label'      => __( 'Default tax code', 'furat-for-woocommerce' ),
+				'label'      => __( 'Default tax code', 'furat-for-zatca-integration' ),
 				'type'       => 'select',
 				'options'    => $this->tax_code_seed_options( (string) ( $values['default_tax_code'] ?? '' ) ),
 				'attributes' => array( 'data-selected' => (string) ( $values['default_tax_code'] ?? '' ) ),
 			),
-			'default_tax_description' => array( 'label' => __( 'Default tax description', 'furat-for-woocommerce' ), 'type' => 'text' ),
+			'default_tax_description' => array( 'label' => __( 'Default tax description', 'furat-for-zatca-integration' ), 'type' => 'text' ),
 			'default_payment_type_id' => array(
-				'label'   => __( 'Default payment type', 'furat-for-woocommerce' ),
+				'label'   => __( 'Default payment type', 'furat-for-zatca-integration' ),
 				'type'    => 'select',
 				'options' => $this->payment_type_options(),
 			),
 			'default_currency_id'     => array(
-				'label'   => __( 'Default currency', 'furat-for-woocommerce' ),
+				'label'   => __( 'Default currency', 'furat-for-zatca-integration' ),
 				'type'    => 'select',
 				'options' => $this->currency_options(),
 			),
-			'default_delivery_days'   => array( 'label' => __( 'Default delivery days', 'furat-for-woocommerce' ), 'type' => 'number' ),
-			'default_due_days'        => array( 'label' => __( 'Default payment due days', 'furat-for-woocommerce' ), 'type' => 'number' ),
-			'invoice_webhook_url'     => array( 'label' => __( 'Invoice webhook URL', 'furat-for-woocommerce' ), 'type' => 'url' ),
-			'order_statuses'          => array( 'label' => __( 'Order statuses mapping', 'furat-for-woocommerce' ), 'type' => 'text' ),
-			'max_retry_attempts'      => array( 'label' => __( 'Max retry attempts', 'furat-for-woocommerce' ), 'type' => 'number' ),
+			'default_delivery_days'   => array( 'label' => __( 'Default delivery days', 'furat-for-zatca-integration' ), 'type' => 'number' ),
+			'default_due_days'        => array( 'label' => __( 'Default payment due days', 'furat-for-zatca-integration' ), 'type' => 'number' ),
+			'invoice_webhook_url'     => array( 'label' => __( 'Invoice webhook URL', 'furat-for-zatca-integration' ), 'type' => 'url' ),
+			'order_statuses'          => array( 'label' => __( 'Order statuses mapping', 'furat-for-zatca-integration' ), 'type' => 'text' ),
+			'max_retry_attempts'      => array( 'label' => __( 'Max retry attempts', 'furat-for-zatca-integration' ), 'type' => 'number' ),
 		);
 	}
 
@@ -404,12 +404,12 @@ class SettingsPage {
 JS;
 
 				$script = str_replace( "'__FURAT_TAX_CONSTANTS_NONCE__'", wp_json_encode( wp_create_nonce( 'furat_wc_tax_constants' ) ), $script );
-				$script = str_replace( "'__S_LABEL__'", wp_json_encode( __( 'Taxable supplies', 'furat-for-woocommerce' ) ), $script );
-				$script = str_replace( "'__E_LABEL__'", wp_json_encode( __( 'Exempt supplies', 'furat-for-woocommerce' ) ), $script );
-				$script = str_replace( "'__Z_LABEL__'", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-woocommerce' ) ), $script );
-				$script = str_replace( "'__O_LABEL__'", wp_json_encode( __( 'Non-taxable supplies', 'furat-for-woocommerce' ) ), $script );
-				$script = str_replace( "'__SELECT_TAX_TYPE__'", wp_json_encode( __( 'Select tax type', 'furat-for-woocommerce' ) ), $script );
-				$script = str_replace( "'__SELECT_TAX_CODE__'", wp_json_encode( __( 'Select tax code', 'furat-for-woocommerce' ) ), $script );
+				$script = str_replace( "'__S_LABEL__'", wp_json_encode( __( 'Taxable supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "'__E_LABEL__'", wp_json_encode( __( 'Exempt supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "'__Z_LABEL__'", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "'__O_LABEL__'", wp_json_encode( __( 'Non-taxable supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "'__SELECT_TAX_TYPE__'", wp_json_encode( __( 'Select tax type', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "'__SELECT_TAX_CODE__'", wp_json_encode( __( 'Select tax code', 'furat-for-zatca-integration' ) ), $script );
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<script type="text/javascript">' . $script . '</script>';
 	}
@@ -417,17 +417,17 @@ JS;
 	// Build the available tax type select options.
 	private function tax_type_options(): array {
 		return array(
-			''  => __( 'Select tax type', 'furat-for-woocommerce' ),
-		'S' => __( 'Taxable supplies', 'furat-for-woocommerce' ),
-		'E' => __( 'Exempt supplies', 'furat-for-woocommerce' ),
-		'Z' => __( 'Zero-rated supplies', 'furat-for-woocommerce' ),
-		'O' => __( 'Non-taxable supplies', 'furat-for-woocommerce' ),
+			''  => __( 'Select tax type', 'furat-for-zatca-integration' ),
+		'S' => __( 'Taxable supplies', 'furat-for-zatca-integration' ),
+		'E' => __( 'Exempt supplies', 'furat-for-zatca-integration' ),
+		'Z' => __( 'Zero-rated supplies', 'furat-for-zatca-integration' ),
+		'O' => __( 'Non-taxable supplies', 'furat-for-zatca-integration' ),
 		);
 	}
 
 	// Seed the tax code select options with the current value when present.
 	private function tax_code_seed_options( string $current ): array {
-		$options = array( '' => __( 'Select tax code', 'furat-for-woocommerce' ) );
+		$options = array( '' => __( 'Select tax code', 'furat-for-zatca-integration' ) );
 		if ( '' !== $current ) {
 			$options[ $current ] = $current;
 		}
@@ -448,7 +448,7 @@ JS;
 		$response = $this->api->get( EndpointRegistry::PAYMENT_TYPES, array( 'per_page' => 100 ) );
 		if ( ! $response->is_success() ) {
 			$this->logger->warning( 'Furat payment types fetch failed (settings).', array( 'message' => $response->message() ) );
-			return array( '' => __( 'Select payment type (unable to load)', 'furat-for-woocommerce' ) );
+			return array( '' => __( 'Select payment type (unable to load)', 'furat-for-zatca-integration' ) );
 		}
 
 		$data = $response->data();
@@ -459,7 +459,7 @@ JS;
 			$list = $data;
 		}
 
-		$options = array( '' => __( 'Select payment type', 'furat-for-woocommerce' ) );
+		$options = array( '' => __( 'Select payment type', 'furat-for-zatca-integration' ) );
 		foreach ( $list as $item ) {
 			if ( ! is_array( $item ) ) {
 				continue;
@@ -477,7 +477,7 @@ JS;
 			}
 
 			/* translators: %s: Payment type ID */
-				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-for-woocommerce' ), $id );
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Payment type #%s', 'furat-for-zatca-integration' ), $id );
 			$options[ $id ] = $label;
 		}
 
@@ -502,7 +502,7 @@ JS;
 		$response = $this->api->get( EndpointRegistry::CURRENCIES, array( 'per_page' => 100 ) );
 		if ( ! $response->is_success() ) {
 			$this->logger->warning( 'Furat currencies fetch failed (settings).', array( 'message' => $response->message() ) );
-			return array( '' => __( 'Select currency (unable to load)', 'furat-for-woocommerce' ) );
+			return array( '' => __( 'Select currency (unable to load)', 'furat-for-zatca-integration' ) );
 		}
 
 		$data = $response->data();
@@ -513,7 +513,7 @@ JS;
 			$list = $data;
 		}
 
-		$options = array( '' => __( 'Select currency', 'furat-for-woocommerce' ) );
+		$options = array( '' => __( 'Select currency', 'furat-for-zatca-integration' ) );
 		foreach ( $list as $item ) {
 			if ( ! is_array( $item ) ) {
 				continue;
@@ -531,7 +531,7 @@ JS;
 			}
 
 			/* translators: %s: Currency ID */
-				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Currency #%s', 'furat-for-woocommerce' ), $id );
+				$label = '' !== (string) $label ? (string) $label : sprintf( __( 'Currency #%s', 'furat-for-zatca-integration' ), $id );
 			$options[ $id ] = $label;
 		}
 

@@ -131,12 +131,12 @@ class ApiClient {
 		}
 
 		return match ( $status ) {
-			401 => __( 'Unauthenticated Furat API request.', 'furat-for-woocommerce' ),
-			403 => __( 'Furat API access is forbidden.', 'furat-for-woocommerce' ),
-			404 => __( 'Furat API resource was not found.', 'furat-for-woocommerce' ),
-			422 => __( 'Furat API validation failed.', 'furat-for-woocommerce' ),
-			429 => __( 'Furat API rate limit reached.', 'furat-for-woocommerce' ),
-			500 => __( 'Furat API internal server error.', 'furat-for-woocommerce' ),
+			401 => __( 'Unauthenticated Furat API request.', 'furat-for-zatca-integration' ),
+			403 => __( 'Furat API access is forbidden.', 'furat-for-zatca-integration' ),
+			404 => __( 'Furat API resource was not found.', 'furat-for-zatca-integration' ),
+			422 => __( 'Furat API validation failed.', 'furat-for-zatca-integration' ),
+			429 => __( 'Furat API rate limit reached.', 'furat-for-zatca-integration' ),
+			500 => __( 'Furat API internal server error.', 'furat-for-zatca-integration' ),
 			default => '',
 		};
 	}

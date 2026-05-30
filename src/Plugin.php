@@ -89,7 +89,7 @@ class Plugin {
 	public function boot(): void {
 		// Load translations before any UI strings are rendered.
 		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
-		load_plugin_textdomain( 'furat-for-woocommerce', false, dirname( plugin_basename( FURAT_WC_FILE ) ) . '/languages' );
+		load_plugin_textdomain( 'furat-for-zatca-integration', false, dirname( plugin_basename( FURAT_WC_FILE ) ) . '/languages' );
 
 		// Declare WooCommerce compatibility and ensure the database is current.
 		Compatibility::declare();
@@ -135,7 +135,7 @@ class Plugin {
 		// Render a single error notice for missing WooCommerce or Action Scheduler.
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
-			esc_html__( 'Furat WooCommerce Integration requires WooCommerce and Action Scheduler to be active.', 'furat-for-woocommerce' )
+			esc_html__( 'Furat WooCommerce Integration requires WooCommerce and Action Scheduler to be active.', 'furat-for-zatca-integration' )
 		);
 	}
 

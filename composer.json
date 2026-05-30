@@ -1,5 +1,5 @@
 {
-  "name": "furat/furat-for-woocommerce",
+  "name": "furat/furat-for-zatca-integration",
   "description": "WooCommerce integration for the Furat invoicing and accounting API.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",

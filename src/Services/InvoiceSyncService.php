@@ -87,7 +87,7 @@ class InvoiceSyncService {
 		$payload = $this->mapper->from_order( $order, $customer_id );
 		// Abort when no mapped line items are available.
 		if ( empty( $payload['items'] ) ) {
-			$message = __( 'No Furat item IDs are available for this invoice.', 'furat-for-woocommerce' );
+			$message = __( 'No Furat item IDs are available for this invoice.', 'furat-for-zatca-integration' );
 			$order->add_order_note( 'Furat invoice sync failed: ' . $message );
 			$this->history->record( array( 'entity_type' => 'order', 'entity_id' => $order_id, 'operation' => 'invoice_sync', 'status' => 'failed', 'attempts' => $attempt, 'message' => $message, 'context' => $payload ), true );
 			return null;
