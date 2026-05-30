@@ -13,156 +13,16 @@ use FuratWooCommerce\Support\Container;
 use FuratWooCommerce\SettingsRepository;
 
 class CheckoutFields {
-	// Settings used for feature checks.
-	private SettingsRepository $settings;
-
-	// Resolve settings from the container.
-	public function __construct( Container $container ) {
-		// Store settings for configuration checks.
-		$this->settings = $container->get( SettingsRepository::class );
-	}
-
+	
 	// Register all checkout field hooks and validations.
 	public function register(): void {
-		// Add custom fields HTML on the classic checkout form.
-		add_action( 'woocommerce_after_checkout_billing_form', array( $this, 'add_invoice_type_fields_html' ) );
-		// Save custom fields data to order meta and user meta.
-		add_action( 'woocommerce_checkout_update_order_meta', array( $this, 'save_invoice_type_fields' ), 10, 2 );
-		// Validate custom fields.
-		add_action( 'woocommerce_after_checkout_validation', array( $this, 'validate_invoice_type_fields' ), 10, 2 );
 		// Support WooCommerce Checkout Blocks.
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'save_invoice_type_fields' ), 10, 2 );
 		if ( function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
 			$this->register_blocks_checkout_fields();
 		}
-		// Show Company Name field but make it not required and move it after the phone field.
-		add_filter(
-			'woocommerce_default_address_fields',
-			function ( $fields ) {
-				if ( !isset( $fields['company'] ) ) {
-					$fields['company']= [
-						'label'       => esc_html__( 'Company Name', 'furat-for-woocommerce' ),
-						'required'    => false,
-						'class'       => array( 'form-row-wide' ),
-						'priority'    => 30,
-					];
-				}
-				return $fields;
-			}
-		);
 		// Add JavaScript for conditional display.
 		add_action( 'wp_footer', array( $this, 'add_checkout_script' ) );
-	}
-
-	/**
-	 * Add custom invoice type fields to the checkout page.
-	 */
-	public function add_invoice_type_fields_html(): void {
-		$current_invoice_type = $this->get_saved_invoice_type() ?: 'simplified';
-
-		echo '<div id="furat_invoice_type_fields" class="woocommerce-checkout-payment">';
-		echo '<h3>' . esc_html__( 'Invoice Type', 'furat-for-woocommerce' ) . '</h3>';
-
-		echo '<ul class="wc_payment_methods payment_methods methods">';
-		foreach ( array(
-			'simplified' => esc_html__( 'Simplified Invoice', 'furat-for-woocommerce' ),
-			'tax'        => esc_html__( 'Tax Invoice', 'furat-for-woocommerce' ),
-		) as $value => $label ) {
-			$input_id = 'furat_invoice_type_' . $value;
-			echo '<li class="wc_payment_method">';
-			echo '<input type="radio" class="furat-invoice-type-radio" name="furat_invoice_type" id="' . esc_attr( $input_id ) . '" value="' . esc_attr( $value ) . '" ' . checked( $current_invoice_type, $value, false ) . ' />';
-			echo '<label for="' . esc_attr( $input_id ) . '">' . esc_html( $label ) . '</label>';
-			echo '</li>';
-		}
-		echo '</ul>';
-
-		// Tax ID field (initially hidden).
-		woocommerce_form_field(
-			'furat_tax_id',
-			array(
-				'type'        => 'text',
-				'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
-				'label'       => esc_html__( 'Tax ID', 'furat-for-woocommerce' ),
-				'placeholder' => esc_html__( 'Enter 15-digit Tax ID (starts and ends with 3)', 'furat-for-woocommerce' ),
-				'required'    => false, // Conditionally required by JS and validation.
-				'default'     => $this->get_saved_tax_id(), // Pre-fill with saved value.
-			),
-			$this->get_saved_tax_id() // Pass default value for rendering.
-		);
-
-		// Commercial Registration Number field (initially hidden).
-		woocommerce_form_field(
-			'furat_commercial_reg_no',
-			array(
-				'type'        => 'text',
-				'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
-				'label'       => esc_html__( 'Commercial Registration Number', 'furat-for-woocommerce' ),
-				'placeholder' => esc_html__( 'Enter 10-digit Commercial Registration Number (starts with 7)', 'furat-for-woocommerce' ),
-				'required'    => false, // Conditionally required by JS and validation.
-				'default'     => $this->get_saved_commercial_reg_no(), // Pre-fill with saved value.
-			),
-			$this->get_saved_commercial_reg_no() // Pass default value for rendering.
-		);
-
-		echo '</div>';
-	}
-
-	/**
-	 * Get saved invoice type for the current user.
-	 *
-	 * @return string The saved invoice type, or an empty string if not found.
-	 */
-	private function get_saved_invoice_type(): string {
-		if ( is_user_logged_in() ) {
-			$user_id = get_current_user_id();
-			return (string) get_user_meta( $user_id, '_furat_invoice_type', true ) ?: 'simplified';
-		}
-		return '';
-	}
-
-	/**
-	 * Get saved tax ID for the current user.
-	 *
-	 * @return string The saved tax ID, or an empty string if not found.
-	 */
-	private function get_saved_tax_id(): string {
-		if ( is_user_logged_in() ) {
-			$user_id = get_current_user_id();
-			return (string) get_user_meta( $user_id, '_furat_tax_id', true );
-		}
-		return '';
-	}
-
-	/**
-	 * Get saved commercial registration number for the current user.
-	 *
-	 * @return string The saved commercial registration number, or an empty string if not found.
-	 */
-	private function get_saved_commercial_reg_no(): string {
-		if ( is_user_logged_in() ) {
-			$user_id = get_current_user_id();
-			return (string) get_user_meta( $user_id, '_furat_commercial_reg_no', true );
-		}
-		return '';
-	}
-	/**
-	 * Validate custom invoice type fields.
-	 *
-	 * @param array    $data   Checkout data.
-	 * @param \WP_Error $errors Validation errors.
-	 */
-	public function validate_invoice_type_fields( array $data, \WP_Error $errors ): void {
-		foreach ($data['additional_fields'] as $key => $value) {
-			if ( strpos( $key, 'furat/' ) === 0 ) {
-				$additional_fields[ str_replace( 'furat/', '', $key ) ] = sanitize_text_field( $value ?? '' );
-			}
-		}
-		$additional_fields['bulding_no'] = sanitize_text_field( $data['billing_address']['furat/bulding_no'] ?? '' );
-		$validation_errors  = $this->validate_invoice_type_values( $data, $data['billing_address']['company'] );
-
-		foreach ( $validation_errors->get_error_messages() as $error_message ) {
-			$errors->add( 'furat_checkout_validation', $error_message );
-		}
 	}
 
 	/**

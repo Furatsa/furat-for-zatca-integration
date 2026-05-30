@@ -23,8 +23,8 @@ class CustomerService {
 	 * @return ApiResponse The remote API response.
 	 */
 	public function search( string $name ): ApiResponse {
-		// Send a GET request to the customer search endpoint.
-		return $this->client->get( EndpointRegistry::CUSTOMERS_SEARCH, array( 'name' => $name ) );
+		// Send a post request to the customer search endpoint.
+		return $this->client->post( EndpointRegistry::CUSTOMERS_SEARCH, array( 'name' => $name ) );
 	}
 
 	/**

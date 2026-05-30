@@ -90,7 +90,7 @@ class Logger {
 		if ( function_exists( 'wc_get_logger' ) ) {
 			// Log using the WooCommerce logger with the full context.
 			wc_get_logger()->log( $level, $message, $context );
-			return;
+			//return;
 		}
 
 		// Fall back to PHP error_log when WooCommerce logger is not available.

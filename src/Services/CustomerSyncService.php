@@ -9,7 +9,6 @@ namespace FuratWooCommerce\Services;
 
 use FuratWooCommerce\Database\SyncHistoryRepository;
 use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\SettingsRepository;
 use FuratWooCommerce\Support\Container;
 use WC_Order;
 use WP_User;
@@ -66,7 +65,7 @@ class CustomerSyncService {
 		// Build the payload that will be sent to the remote API.
 		$payload = $this->mapper->from_user( $user );
 		// Choose the best available search key from the payload or user record.
-		$name    = (string) ( $payload['email'] ?? $payload['name_en'] ?? $payload['name_ar'] ?? $user->display_name );
+		$name    = (string) ( $payload['license_number'] ?? $payload['email'] ?? $payload['name_en'] ?? $payload['name_ar'] ?? $user->display_name );
 		// Search the remote service first so we can reuse an existing customer if possible.
 		$found   = $this->api->search( $name );
 		// Extract the first customer ID from the search response payload.
@@ -120,7 +119,7 @@ class CustomerSyncService {
 		// Convert order data into the payload expected by the remote API.
 		$payload = $this->mapper->from_order( $order );
 		// Build the best available search key for matching against an existing customer.
-		$name    = (string) ( $payload['email'] ?? $payload['name_en'] ?? $payload['name_ar'] ?? '' );
+		$name    = (string) ( $payload['license_number'] ?? $payload['email'] ?? $payload['name_en'] ?? $payload['name_ar'] ?? '' );
 		// Search only when a usable lookup value exists.
 		$found   = $name ? $this->api->search( $name ) : null;
 		// Extract the first remote ID if the search returned any results.

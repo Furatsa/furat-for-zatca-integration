@@ -120,6 +120,7 @@ class SettingsPage {
 			'api_base_url'            => array( 'label' => __( 'API Base URL', 'furat-for-woocommerce' ), 'type' => 'url' ),
 			'api_token'               => array( 'label' => __( 'API Key / Token', 'furat-for-woocommerce' ), 'type' => 'password' ),
 			'sync_mode'               => array( 'label' => __( 'Sync mode', 'furat-for-woocommerce' ), 'type' => 'select', 'options' => array( 'manual' => 'Manual', 'automatic' => 'Automatic' ) ),
+			'debug_mode'    		  => array( 'label' => __( 'Enable debug mode', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
 			'enable_customer_sync'    => array( 'label' => __( 'Enable customer sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
 			'enable_item_sync'        => array( 'label' => __( 'Enable item sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
 			'enable_invoice_sync'     => array( 'label' => __( 'Enable invoice sync', 'furat-for-woocommerce' ), 'type' => 'checkbox' ),
