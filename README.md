@@ -43,3 +43,23 @@ The plugin declares compatibility with WooCommerce High-Performance Order Storag
 - `docs/developer-hooks.md`
 - `docs/qa-checklist.md`
 
+## External Services
+
+This plugin connects to the Furat API to issue and manage ZATCA-compliant invoices.
+
+Data sent:
+- Invoice data
+- Customer information
+- Tax information
+
+When:
+- When creating or syncing invoices
+
+Service provider:
+https://furat.sa
+
+Privacy Policy:
+https://furat.sa/ar/privacy-policy
+
+Terms of Service:
+https://furat.sa/ar/terms-and-conditions
