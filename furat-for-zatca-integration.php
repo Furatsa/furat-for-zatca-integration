@@ -3,7 +3,7 @@
  * Plugin Name: Furat for Zatca Integration
  * Plugin URI: https://furat.sa
  * Description: Synchronizes WooCommerce customers, items, invoices, payments, and refunds with the Furat billing API.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Author: Furat Team
  * Author Email: cto@furat.sa
  * Tags: Tax & Invoicing, furat, zatca, invoicing, saudi arabia, tax, vat, e-invoicing, woocommerce
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Shared plugin constants used across the bootstrap and runtime classes.
 // Current plugin version string.
-define( 'FURAT_WC_VERSION', '0.1.0' );
+define( 'FURAT_WC_VERSION', '0.2.0' );
 // Absolute path to the main plugin file.
 define( 'FURAT_WC_FILE', __FILE__ );
 // Absolute filesystem path to the plugin directory.

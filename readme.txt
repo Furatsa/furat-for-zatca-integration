@@ -4,7 +4,7 @@ Text Domain: furat-for-zatca-integration
 Requires at least: 6.5
 Requires PHP: 8.2
 Tested up to: 7.0
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 Tags: woocommerce, invoices, accounting, furat
 
