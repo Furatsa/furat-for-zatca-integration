@@ -219,7 +219,7 @@ class CheckoutFields {
 				var taxInvoiceFields = invoiceTypeFields.find('.furat-tax-invoice-field');
 				var invoiceTypeRadios = invoiceTypeFields.find('input[name="furat_invoice_type"]');
 
-				function toggleTaxInvoiceFields() {
+				function furat_toggleTaxInvoiceFields() {
 					if ($('input[name="furat_invoice_type"]:checked').val() === 'tax') {
 						taxInvoiceFields.closest('div').show();
 						taxInvoiceFields.prop('required', true);
@@ -237,18 +237,18 @@ class CheckoutFields {
 					}
 				}
 
-				toggleTaxInvoiceFields();
+				furat_toggleTaxInvoiceFields();
 
 				invoiceTypeRadios.on('change', function() {
-					toggleTaxInvoiceFields();
+					furat_toggleTaxInvoiceFields();
 				});
 
 				$('#order-furat-invoice_type').on('change', function() {
-					toggleTaxInvoiceFields();
+					furat_toggleTaxInvoiceFields();
 				});
 
 				$(document.body).on('updated_checkout', function() {
-					toggleTaxInvoiceFields();
+					furat_toggleTaxInvoiceFields();
 				});
 			});
 JS;

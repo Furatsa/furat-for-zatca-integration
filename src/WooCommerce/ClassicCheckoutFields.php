@@ -213,7 +213,7 @@ class ClassicCheckoutFields {
 
         $script = <<<'JS'
             jQuery(function($){
-                function toggleTaxFields() {
+                function furat_toggleTaxFields() {
                     var val = $('#furat_invoice_type').length ? $('#furat_invoice_type').val() : $('select[name="furat_invoice_type"]').val();
                     if ( val === 'tax' ) {
                         $('.furat-tax-invoice-field').closest('p,div').show();
@@ -224,9 +224,9 @@ class ClassicCheckoutFields {
                     }
                 }
 
-                toggleTaxFields();
-                $(document.body).on('updated_checkout change', toggleTaxFields );
-                $(document).on('change', 'select[name="furat_invoice_type"], #furat_invoice_type', toggleTaxFields );
+                furat_toggleTaxFields();
+                $(document.body).on('updated_checkout change', furat_toggleTaxFields );
+                $(document).on('change', 'select[name="furat_invoice_type"], #furat_invoice_type', furat_toggleTaxFields );
             });
 JS;
 

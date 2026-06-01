@@ -223,7 +223,7 @@ class SettingsPage {
 							O: __O_LABEL__
 				};
 
-				function escapeHtml(value) {
+				function furat_escapeHtml(value) {
 					return String(value)
 						.replace(/&/g, '&amp;')
 						.replace(/</g, '&lt;')
@@ -232,7 +232,7 @@ class SettingsPage {
 						.replace(/'/g, '&#039;');
 				}
 
-				function fetchTaxConstants() {
+				function furat_fetchTaxConstants() {
 					if (taxConstantsLoaded) {
 						return $.Deferred().resolve(taxConstants || {}).promise();
 					}
@@ -272,7 +272,7 @@ class SettingsPage {
 					return taxConstantsRequest;
 				}
 
-				function normalizeTaxTypes(types) {
+				function furat_normalizeTaxTypes(types) {
 					if ($.isArray(types)) {
 						return types;
 					}
@@ -282,9 +282,9 @@ class SettingsPage {
 					return [];
 				}
 
-				function buildTaxTypeOptions(selected, availableTypes) {
-							var options = '<option value="">' + escapeHtml(__SELECT_TAX_TYPE__) + '</option>';
-					var types = normalizeTaxTypes(availableTypes);
+				function furat_buildTaxTypeOptions(selected, availableTypes) {
+							var options = '<option value="">' + furat_escapeHtml(__SELECT_TAX_TYPE__) + '</option>';
+					var types = furat_normalizeTaxTypes(availableTypes);
 					if (!types.length) {
 						types = Object.keys(taxTypeLabels);
 					}
@@ -298,15 +298,15 @@ class SettingsPage {
 						if (isSelected) {
 							hasSelected = true;
 						}
-						options += '<option value="' + escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + escapeHtml(label) + '</option>';
+						options += '<option value="' + furat_escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furat_escapeHtml(label) + '</option>';
 					});
 					if (selected && !hasSelected) {
-						options = '<option value="' + escapeHtml(selected) + '" selected="selected">' + escapeHtml(selected) + '</option>' + options;
+						options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
 					}
 					return options;
 				}
 
-				function normalizeReasonMap(reasons) {
+				function furat_normalizeReasonMap(reasons) {
 					if ($.isArray(reasons)) {
 						var map = {};
 						$.each(reasons, function(index, code) {
@@ -322,56 +322,56 @@ class SettingsPage {
 					return {};
 				}
 
-				function getReasonMap(taxType) {
+				function furat_getReasonMap(taxType) {
 					var constants = taxConstants || {};
 					var byName = constants.TAXES_NAME_REASONS || {};
-					var reasons = normalizeReasonMap(byName[taxType] || {});
+					var reasons = furat_normalizeReasonMap(byName[taxType] || {});
 					if ($.isEmptyObject(reasons)) {
 						var byCode = constants.TAXES || {};
-						reasons = normalizeReasonMap(byCode[taxType] || {});
+						reasons = furat_normalizeReasonMap(byCode[taxType] || {});
 					}
 					return reasons;
 				}
 
-				function buildTaxCodeOptions(taxType, selected) {
-							var options = '<option value="">' + escapeHtml(__SELECT_TAX_CODE__) + '</option>';
+				function furat_buildTaxCodeOptions(taxType, selected) {
+							var options = '<option value="">' + furat_escapeHtml(__SELECT_TAX_CODE__) + '</option>';
 					if (!taxType) {
 						if (selected) {
-							options = '<option value="' + escapeHtml(selected) + '" selected="selected">' + escapeHtml(selected) + '</option>' + options;
+							options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
 						}
 						return options;
 					}
 
-					var reasons = getReasonMap(taxType);
+					var reasons = furat_getReasonMap(taxType);
 					var hasSelected = false;
 					$.each(reasons, function(code, label) {
 						var isSelected = String(code) === String(selected);
 						if (isSelected) {
 							hasSelected = true;
 						}
-						options += '<option value="' + escapeHtml(code) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + escapeHtml(label) + '</option>';
+						options += '<option value="' + furat_escapeHtml(code) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furat_escapeHtml(label) + '</option>';
 					});
 					if (selected && !hasSelected) {
-						options = '<option value="' + escapeHtml(selected) + '" selected="selected">' + escapeHtml(selected) + '</option>' + options;
+						options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
 					}
 					return options;
 				}
 
-				function refreshTaxTypeOptions() {
+				function furat_refreshTaxTypeOptions() {
 					var $taxType = $('#furat_wc_default_tax_type');
 					if (!$taxType.length) {
 						return;
 					}
 					var selected = $taxType.val() || '';
-					fetchTaxConstants().always(function() {
+					furat_fetchTaxConstants().always(function() {
 						var constants = taxConstants || {};
 						var availableTypes = constants.TaxTypes || constants.taxTypes || constants.tax_types || [];
-						$taxType.html(buildTaxTypeOptions(selected, availableTypes));
+						$taxType.html(furat_buildTaxTypeOptions(selected, availableTypes));
 						$taxType.val(selected);
 					});
 				}
 
-				function refreshTaxCodeOptions() {
+				function furat_refreshTaxCodeOptions() {
 					var $taxType = $('#furat_wc_default_tax_type');
 					var $taxCode = $('#furat_wc_default_tax_code');
 					if (!$taxType.length || !$taxCode.length) {
@@ -382,8 +382,8 @@ class SettingsPage {
 						selected = $taxCode.val() || '';
 					}
 					var taxType = $taxType.val() || '';
-					fetchTaxConstants().always(function() {
-						$taxCode.html(buildTaxCodeOptions(taxType, selected));
+					furat_fetchTaxConstants().always(function() {
+						$taxCode.html(furat_buildTaxCodeOptions(taxType, selected));
 						$taxCode.val(selected);
 						$taxCode.removeAttr('data-selected');
 						$taxCode.trigger('change');
@@ -391,13 +391,13 @@ class SettingsPage {
 				}
 
 				$(function() {
-					refreshTaxTypeOptions();
-					refreshTaxCodeOptions();
+					furat_refreshTaxTypeOptions();
+					furat_refreshTaxCodeOptions();
 					$(document).on('change', '#furat_wc_default_tax_type', function() {
 						var $taxCode = $('#furat_wc_default_tax_code');
 						$taxCode.attr('data-selected', '');
 						$taxCode.val('');
-						refreshTaxCodeOptions();
+						furat_refreshTaxCodeOptions();
 					});
 				});
 			})(jQuery);
