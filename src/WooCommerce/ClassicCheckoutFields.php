@@ -26,7 +26,7 @@ class ClassicCheckoutFields {
         add_filter( 'woocommerce_checkout_fields', array( $this, 'add_checkout_fields' ) );
         add_action( 'woocommerce_checkout_process', array( $this, 'validate_checkout_fields' ) );
         add_action( 'woocommerce_checkout_update_order_meta', array( $this, 'save_checkout_fields' ), 10, 2 );
-        add_action( 'wp_footer', array( $this, 'add_checkout_script' ) );
+        add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_checkout_script' ) );
     }
 
     /**
@@ -204,13 +204,15 @@ class ClassicCheckoutFields {
     }
 
     /**
-     * Add JavaScript to toggle the tax invoice fields visibility on classic checkout.
+     * Enqueue JavaScript to toggle the tax invoice fields visibility on classic checkout.
      */
-    public function add_checkout_script(): void {
-        if ( is_checkout() && ! is_wc_endpoint_url( 'order-received' ) ) {
-            ?>
-            <script type="text/javascript">
-            jQuery(document).ready(function($){
+    public function enqueue_checkout_script(): void {
+        if ( ! is_checkout() || is_wc_endpoint_url( 'order-received' ) ) {
+            return;
+        }
+
+        $script = <<<'JS'
+            jQuery(function($){
                 function toggleTaxFields() {
                     var val = $('#furat_invoice_type').length ? $('#furat_invoice_type').val() : $('select[name="furat_invoice_type"]').val();
                     if ( val === 'tax' ) {
@@ -226,8 +228,9 @@ class ClassicCheckoutFields {
                 $(document.body).on('updated_checkout change', toggleTaxFields );
                 $(document).on('change', 'select[name="furat_invoice_type"], #furat_invoice_type', toggleTaxFields );
             });
-            </script>
-            <?php
-        }
+JS;
+
+        wp_enqueue_script( 'jquery' );
+        wp_add_inline_script( 'jquery', $script );
     }
 }

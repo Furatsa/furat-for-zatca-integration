@@ -21,7 +21,7 @@ class CheckoutFields {
 			$this->register_blocks_checkout_fields();
 		}
 		// Add JavaScript for conditional display.
-		add_action( 'wp_footer', array( $this, 'add_checkout_script' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_checkout_script' ) );
 	}
 
 	/**
@@ -206,59 +206,54 @@ class CheckoutFields {
 	}
 
 	/**
-	 * Add JavaScript for conditional display of fields on the checkout page.
+	 * Enqueue JavaScript for conditional display of fields on the checkout page.
 	 */
-	public function add_checkout_script(): void {
-		// Only enqueue script on the checkout page and not on the order received endpoint.
-		if ( is_checkout() && ! is_wc_endpoint_url( 'order-received' ) ) {
-			?>
-			<script type="text/javascript">
-				jQuery(document).ready(function($) {
-					var invoiceTypeFields = $('#furat_invoice_type_fields');
-					var taxInvoiceFields = invoiceTypeFields.find('.furat-tax-invoice-field');
-					var invoiceTypeRadios = invoiceTypeFields.find('input[name="furat_invoice_type"]');
+	public function enqueue_checkout_script(): void {
+		if ( ! is_checkout() || is_wc_endpoint_url( 'order-received' ) ) {
+			return;
+		}
 
-					/**
-					 * Toggles the visibility and required status of tax invoice fields.
-					 */
-					function toggleTaxInvoiceFields() {
-						if ($('input[name="furat_invoice_type"]:checked').val() === 'tax') {
-							taxInvoiceFields.closest('div').show();
-							taxInvoiceFields.prop('required', true);
-						} else {
-							taxInvoiceFields.closest('div').hide();
-							taxInvoiceFields.prop('required', false);
-						}
+		$script = <<<'JS'
+			jQuery(function($) {
+				var invoiceTypeFields = $('#furat_invoice_type_fields');
+				var taxInvoiceFields = invoiceTypeFields.find('.furat-tax-invoice-field');
+				var invoiceTypeRadios = invoiceTypeFields.find('input[name="furat_invoice_type"]');
 
-
-						if ($('#order-furat-invoice_type option:selected').val() === 'tax') {
-							$('#order-furat-tax_id, #order-furat-commercial_reg_no').closest('div').show();
-							$('#order-furat-tax_id, #order-furat-commercial_reg_no').prop('required', true);
-						} else {
-							$('#order-furat-tax_id, #order-furat-commercial_reg_no').closest('div').hide();
-							$('#order-furat-tax_id, #order-furat-commercial_reg_no').prop('required', false);
-						}
+				function toggleTaxInvoiceFields() {
+					if ($('input[name="furat_invoice_type"]:checked').val() === 'tax') {
+						taxInvoiceFields.closest('div').show();
+						taxInvoiceFields.prop('required', true);
+					} else {
+						taxInvoiceFields.closest('div').hide();
+						taxInvoiceFields.prop('required', false);
 					}
 
-					// Set initial state on page load.
+					if ($('#order-furat-invoice_type option:selected').val() === 'tax') {
+						$('#order-furat-tax_id, #order-furat-commercial_reg_no').closest('div').show();
+						$('#order-furat-tax_id, #order-furat-commercial_reg_no').prop('required', true);
+					} else {
+						$('#order-furat-tax_id, #order-furat-commercial_reg_no').closest('div').hide();
+						$('#order-furat-tax_id, #order-furat-commercial_reg_no').prop('required', false);
+					}
+				}
+
+				toggleTaxInvoiceFields();
+
+				invoiceTypeRadios.on('change', function() {
 					toggleTaxInvoiceFields();
-
-					// Toggle fields when a radio button is changed.
-					invoiceTypeRadios.on('change', function() {
-						toggleTaxInvoiceFields();
-					});
-
-					$('#order-furat-invoice_type').on('change', function() {
-						toggleTaxInvoiceFields();
-					});
-
-					// Re-toggle fields on checkout update events (e.g., shipping method change).
-					$(document.body).on('updated_checkout', function() {
-						toggleTaxInvoiceFields();
-					});
 				});
-			</script>
-			<?php
-		}
+
+				$('#order-furat-invoice_type').on('change', function() {
+					toggleTaxInvoiceFields();
+				});
+
+				$(document.body).on('updated_checkout', function() {
+					toggleTaxInvoiceFields();
+				});
+			});
+JS;
+
+		wp_enqueue_script( 'jquery' );
+		wp_add_inline_script( 'jquery', $script );
 	}
 }

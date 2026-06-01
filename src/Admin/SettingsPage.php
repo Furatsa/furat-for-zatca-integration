@@ -41,8 +41,8 @@ class SettingsPage {
 		add_action( 'woocommerce_settings_tabs_furat', array( $this, 'render' ) );
 		// Save the settings when WooCommerce updates the tab.
 		add_action( 'woocommerce_update_options_furat', array( $this, 'save' ) );
-		// Print the tax-code helper script in the admin footer.
-		add_action( 'admin_footer', array( $this, 'print_tax_code_script' ), 1 );
+		// Enqueue the tax-code helper script for the admin settings screen.
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_tax_code_script' ) );
 	}
 
 	/**
@@ -201,11 +201,11 @@ class SettingsPage {
 	}
 
 	/**
-	 * Print the admin script that keeps tax code options in sync.
+	 * Enqueue the admin script that keeps tax code options in sync.
 	 *
 	 * @return void
 	 */
-	public function print_tax_code_script(): void {
+	public function enqueue_tax_code_script(): void {
 		if ( ! $this->is_furat_settings_screen() ) {
 			return;
 		}
@@ -403,15 +403,16 @@ class SettingsPage {
 			})(jQuery);
 JS;
 
-				$script = str_replace( "'__FURAT_TAX_CONSTANTS_NONCE__'", wp_json_encode( wp_create_nonce( 'furat_wc_tax_constants' ) ), $script );
-				$script = str_replace( "'__S_LABEL__'", wp_json_encode( __( 'Taxable supplies', 'furat-for-zatca-integration' ) ), $script );
-				$script = str_replace( "'__E_LABEL__'", wp_json_encode( __( 'Exempt supplies', 'furat-for-zatca-integration' ) ), $script );
-				$script = str_replace( "'__Z_LABEL__'", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-zatca-integration' ) ), $script );
-				$script = str_replace( "'__O_LABEL__'", wp_json_encode( __( 'Non-taxable supplies', 'furat-for-zatca-integration' ) ), $script );
-				$script = str_replace( "'__SELECT_TAX_TYPE__'", wp_json_encode( __( 'Select tax type', 'furat-for-zatca-integration' ) ), $script );
-				$script = str_replace( "'__SELECT_TAX_CODE__'", wp_json_encode( __( 'Select tax code', 'furat-for-zatca-integration' ) ), $script );
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<script type="text/javascript">' . $script . '</script>';
+				$script = str_replace( "__FURAT_TAX_CONSTANTS_NONCE__", wp_json_encode( wp_create_nonce( 'furat_wc_tax_constants' ) ), $script );
+				$script = str_replace( "__S_LABEL__", wp_json_encode( __( 'Taxable supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "__E_LABEL__", wp_json_encode( __( 'Exempt supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "__Z_LABEL__", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "__O_LABEL__", wp_json_encode( __( 'Non-taxable supplies', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "__SELECT_TAX_TYPE__", wp_json_encode( __( 'Select tax type', 'furat-for-zatca-integration' ) ), $script );
+				$script = str_replace( "__SELECT_TAX_CODE__", wp_json_encode( __( 'Select tax code', 'furat-for-zatca-integration' ) ), $script );
+
+			wp_enqueue_script( 'jquery' );
+			wp_add_inline_script( 'jquery', $script );
 	}
 
 	// Build the available tax type select options.
