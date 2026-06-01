@@ -211,7 +211,7 @@ class SettingsPage {
 		}
 
 		$script = <<<'JS'
-			window.furatWcTaxSettingsNonce = '__FURAT_TAX_CONSTANTS_NONCE__';
+			window.furatWcTaxSettingsNonce = __FURAT_TAX_CONSTANTS_NONCE__;
 			(function($) {
 				var taxConstants = null;
 				var taxConstantsLoaded = false;
