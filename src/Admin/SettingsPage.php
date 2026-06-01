@@ -151,7 +151,6 @@ class SettingsPage {
 			),
 			'default_delivery_days'   => array( 'label' => __( 'Default delivery days', 'furat-for-zatca-integration' ), 'type' => 'number' ),
 			'default_due_days'        => array( 'label' => __( 'Default payment due days', 'furat-for-zatca-integration' ), 'type' => 'number' ),
-			'invoice_webhook_url'     => array( 'label' => __( 'Invoice webhook URL', 'furat-for-zatca-integration' ), 'type' => 'url' ),
 			'order_statuses'          => array( 'label' => __( 'Order statuses mapping', 'furat-for-zatca-integration' ), 'type' => 'text' ),
 			'max_retry_attempts'      => array( 'label' => __( 'Max retry attempts', 'furat-for-zatca-integration' ), 'type' => 'number' ),
 		);

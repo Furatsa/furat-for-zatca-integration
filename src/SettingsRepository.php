@@ -37,7 +37,6 @@ class SettingsRepository {
 			'default_currency_id'     => '1',
 			'default_delivery_days'   => 0,
 			'default_due_days'        => 0,
-			'invoice_webhook_url'     => '',
 			'order_statuses'          => array( 'processing', 'completed' ),
 			'max_retry_attempts'      => 3,
 		);
@@ -205,7 +204,6 @@ class SettingsRepository {
 			'default_currency_id'     => absint( $input['default_currency_id'] ?? 1 ),
 			'default_delivery_days'   => max( 0, absint( $input['default_delivery_days'] ?? 3 ) ),
 			'default_due_days'        => max( 0, absint( $input['default_due_days'] ?? 5 ) ),
-			'invoice_webhook_url'     => esc_url_raw( (string) ( $input['invoice_webhook_url'] ?? '' ) ),
 			'max_retry_attempts'      => max( 1, absint( $input['max_retry_attempts'] ?? 3 ) ),
 		);
 

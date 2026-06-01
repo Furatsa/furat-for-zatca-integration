@@ -131,13 +131,6 @@ class InvoicePayloadMapper {
 		$payments    = array( $this->get_payment_schedule( $order ) );
 		$transaction = $this->get_transaction_payload( $order, $created_timestamp );
 
-		// Use the configured webhook URL or fall back to the plugin webhook endpoint.
-		$webhook = (string) $this->settings->get( 'invoice_webhook_url', '' );
-		if ( '' === $webhook ) {
-			$webhook = rest_url( 'furat/v1/webhook' );
-		}
-		$webhook = $webhook ?: null;
-
 		// Assemble the final invoice payload.
 		$payload = array(
 			'customer_id'          => absint( $customer_id ),
@@ -150,7 +143,6 @@ class InvoicePayloadMapper {
 			'tax_code'             => $default_tax_code,
 			'tax_description'      => $default_tax_description,
 			'paymentsCount'         => count( $payments ),
-			'webhook'               => $webhook,
 			'items'                 => $items,
 			'payments'              => $payments,
 			'transaction'           => $transaction,
