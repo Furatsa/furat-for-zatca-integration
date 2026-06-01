@@ -13,7 +13,7 @@ Production-oriented WooCommerce plugin that synchronizes customers, products/ite
 
 Go to `WooCommerce > Settings > Furat` and configure:
 
-- API Base URL, for example `https://your-domain.com/api/invoicing/v1`
+- API Base URL, for example `https://{domain}.furat.sa/api/invoicing/v1`
 - API token
 - Environment
 - Sync mode

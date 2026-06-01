@@ -87,10 +87,6 @@ class Plugin {
 	 * @return void
 	 */
 	public function boot(): void {
-		// Load translations before any UI strings are rendered.
-		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
-		load_plugin_textdomain( 'furat-for-zatca-integration', false, dirname( plugin_basename( FURAT_WC_FILE ) ) . '/languages' );
-
 		// Declare WooCommerce compatibility and ensure the database is current.
 		Compatibility::declare();
 		$this->maybe_install();

@@ -7,7 +7,7 @@ Source documents:
 
 Base URL:
 
-- Default documented base URL: `https://your-domain.com/api/invoicing/v1`
+- Default documented base URL: `https://{domain}.furat.sa/api/invoicing/v1`
 - All configured requests append the endpoint paths below.
 
 Authentication:

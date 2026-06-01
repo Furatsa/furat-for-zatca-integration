@@ -1,5 +1,5 @@
 === Furat for Zatca Integration ===
-Contributors: Furat Team
+Contributors: mrkindy
 Text Domain: furat-for-zatca-integration
 Requires at least: 6.5
 Requires PHP: 8.2

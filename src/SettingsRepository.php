@@ -20,7 +20,7 @@ class SettingsRepository {
 		return array(
 			'enabled'                 => 'no',
 			'is_connected'            => 'no',
-			'api_base_url'            => 'https://your-domain.com/api/invoicing/v1',
+			'api_base_url'            => 'https://{domain}.furat.sa/api/invoicing/v1',
 			'api_token'               => '',
 			'sync_mode'               => 'automatic',
 			'debug_mode' 	  		  => 'no',

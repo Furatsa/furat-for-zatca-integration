@@ -4,7 +4,7 @@
 
 The documented Furat base URL shape is:
 
-`https://your-domain.com/api/invoicing/v1`
+`https://{domain}.furat.sa/api/invoicing/v1`
 
 The plugin appends documented paths such as `/app/invoices` and authenticates with:
 
