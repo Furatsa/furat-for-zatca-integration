@@ -94,10 +94,8 @@ class WebhookController {
 	public function process_event( string $event, array $payload ): void {
 		// Route each event to a dedicated handler so webhook behavior stays easy to extend.
 		match ( $event ) {
-			'invoice.updated' => $this->invoice_updated( $payload ),
-			'payment.created' => $this->payment_created( $payload ),
-			'payment.failed'  => $this->payment_failed( $payload ),
-			'customer.updated' => $this->customer_updated( $payload ),
+			'transactions_zatca' => $this->transaction_updated( $payload ),
+			'zatca_refund' => $this->refund_created( $payload ),
 			default           => $this->logger->warning( 'Unsupported Furat webhook event.', compact( 'event' ) ),
 		};
 	}
@@ -105,13 +103,20 @@ class WebhookController {
 	/**
 	 * @param array<string, mixed> $payload Payload.
 	 */
-	private function invoice_updated( array $payload ): void {
-		$invoice_id = (string) ( $payload['invoice_id'] ?? $payload['data']['id'] ?? '' );
-		$status     = (string) ( $payload['status'] ?? $payload['data']['status'] ?? '' );
-		$order      = $this->find_order_by_meta( '_furat_invoice_id', $invoice_id );
+	private function refund_created( array $payload ): void {
+		$transaction_id = (string) ( $payload['transaction_id'] ?? '' );
+		$zatca_status   = (string) ( $payload['zatca_status'] ?? '' );
+		$status	 		= $zatca_status === 'SUCCESS' || $zatca_status === 'SUCCESS_WITH_WARNING' ? 'Refunded' : 'Zatca Failed';
+		$pdf_url     	= (string) ( $payload['zatca_pdf'] ?? '' );
+		$order      	= $this->find_order_by_meta( '_furat_transaction_id', $transaction_id );
+		
 		if ( $order ) {
+			$order->update_meta_data( '_furat_refund_status', $zatca_status );
+			$order->add_order_note( sprintf( 'Furat Zatca Refund updated: %s', $zatca_status ) );
 			$order->update_meta_data( '_furat_invoice_status', $status );
 			$order->add_order_note( sprintf( 'Furat invoice updated: %s', $status ) );
+			$order->update_meta_data( '_furat_refund_pdf_url', $pdf_url );
+			$order->add_order_note( sprintf( 'Furat Zatca Refund PDF updated: %s', $pdf_url ) );
 			$order->save();
 		}
 	}
@@ -119,34 +124,22 @@ class WebhookController {
 	/**
 	 * @param array<string, mixed> $payload Payload.
 	 */
-	private function payment_created( array $payload ): void {
-		$payment_id = (string) ( $payload['payment_id'] ?? $payload['data']['id'] ?? '' );
-		$order      = $this->find_order_by_meta( '_furat_payment_id', $payment_id );
+	private function transaction_updated( array $payload ): void {
+		$transaction_id = (string) ( $payload['transaction_id'] ?? $payload['id'] ?? '' );
+		$zatca_status   = (string) ( $payload['zatca_status'] ?? '' );
+		$status	 		= $zatca_status === 'SUCCESS' || $zatca_status === 'SUCCESS_WITH_WARNING' ? 'Paid' : 'Zatca Failed';
+		$pdf_url     	= (string) ( $payload['zatca_pdf'] ?? '' );
+		$order      	= $this->find_order_by_meta( '_furat_transaction_id', $transaction_id );
+		
 		if ( $order ) {
-			$order->update_meta_data( '_furat_payment_status', 'paid' );
-			$order->add_order_note( 'Furat payment created webhook received.' );
+			$order->update_meta_data( '_furat_transaction_status', $zatca_status );
+			$order->add_order_note( sprintf( 'Furat Zatca transaction updated: %s', $zatca_status ) );
+			$order->update_meta_data( '_furat_invoice_status', $status );
+			$order->add_order_note( sprintf( 'Furat invoice updated: %s', $status ) );
+			$order->update_meta_data( '_furat_transaction_pdf_url', $pdf_url );
+			$order->add_order_note( sprintf( 'Furat Zatca PDF updated: %s', $pdf_url ) );
 			$order->save();
 		}
-	}
-
-	/**
-	 * @param array<string, mixed> $payload Payload.
-	 */
-	private function payment_failed( array $payload ): void {
-		$payment_id = (string) ( $payload['payment_id'] ?? $payload['data']['id'] ?? '' );
-		$order      = $this->find_order_by_meta( '_furat_payment_id', $payment_id );
-		if ( $order ) {
-			$order->update_meta_data( '_furat_payment_status', 'failed' );
-			$order->add_order_note( 'Furat payment failed webhook received.' );
-			$order->save();
-		}
-	}
-
-	/**
-	 * @param array<string, mixed> $payload Payload.
-	 */
-	private function customer_updated( array $payload ): void {
-		$this->history->record( array( 'entity_type' => 'customer', 'entity_id' => 0, 'operation' => 'customer.updated', 'status' => 'received', 'furat_id' => (string) ( $payload['customer_id'] ?? $payload['data']['id'] ?? '' ), 'context' => $payload ) );
 	}
 
 	private function find_order_by_meta( string $key, string $value ): \WC_Order|false {

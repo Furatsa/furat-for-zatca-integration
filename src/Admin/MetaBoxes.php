@@ -60,8 +60,9 @@ class MetaBoxes {
 		$invoice_id = (string) $order->get_meta( '_furat_invoice_id' );
 		$transaction_id = (string) $order->get_meta( '_furat_transaction_id' );
 		$refund_id = (string) $order->get_meta( '_furat_refund_id' );
-		$invoice_pdf = (string) $order->get_meta( '_furat_invoice_pdf' );
 		$status     = (string) $order->get_meta( '_furat_invoice_status' );
+		$refund_pdf_url      = (string) $order->get_meta( '_furat_refund_pdf_url' );
+		$transaction_pdf_url      = (string) $order->get_meta( '_furat_transaction_pdf_url' );
 		$error      = (string) $order->get_meta( '_furat_invoice_last_error' );
 		?>
 		<p><strong><?php esc_html_e( 'Invoice ID:', 'furat-for-zatca-integration' ); ?></strong> <?php echo esc_html( $invoice_id ?: '-' ); ?></p>
@@ -82,8 +83,11 @@ class MetaBoxes {
 			
 				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_resync_invoice&order_id=' . $order->get_id() ), 'furat_wc_resync_invoice' ) ); ?>"><?php esc_html_e( 'Re-sync invoice', 'furat-for-zatca-integration' ); ?></a>
 			<?php endif; ?>
-			<?php if ( $invoice_pdf ) : ?>
-				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $this->settings->api_base_url() . '/app/invoices/' . rawurlencode( $invoice_id ) ); ?>"><?php esc_html_e( 'e-Invoice', 'furat-for-zatca-integration' ); ?></a>
+			<?php if ( $transaction_pdf_url ) : ?>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $transaction_pdf_url ); ?>"><?php esc_html_e( 'e-Invoice', 'furat-for-zatca-integration' ); ?></a>
+			<?php endif; ?>
+			<?php if ( $refund_pdf_url ) : ?>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $refund_pdf_url ); ?>"><?php esc_html_e( 'e-Refund', 'furat-for-zatca-integration' ); ?></a>
 			<?php endif; ?>
 		</p>
 		<?php
