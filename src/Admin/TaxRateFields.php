@@ -20,8 +20,7 @@ class TaxRateFields {
 	// Register hooks used to extend the WooCommerce tax rate editor.
 	public function register(): void {
 		add_action( 'admin_footer', array( $this, 'print_tax_rate_template_patch' ), 1 );
-		$tax_rates_save_ajax_hook = 'wp_ajax_' . 'woocommerce_tax_rates_save_changes';
-		add_action( $tax_rates_save_ajax_hook, array( $this, 'capture_ajax_changes' ), 0 );
+		//add_action( 'wp_ajax_woocommerce_tax_rates_save_changes', array( $this, 'capture_ajax_changes' ), 0 );
 		add_action( 'woocommerce_tax_rate_added', array( $this, 'save_added_rate_meta' ), 10, 2 );
 		add_action( 'woocommerce_tax_rate_updated', array( $this, 'save_updated_rate_meta' ), 10, 2 );
 		add_action( 'woocommerce_tax_rate_deleted', array( $this, 'delete_rate_meta' ) );
@@ -107,7 +106,7 @@ class TaxRateFields {
 				}
 
 				function furafoza_buildTaxTypeOptions(selected) {
-					var options = '<option value="">' + furafoza_escapeHtml('__SELECT_TAX_TYPE__') + '</option>';
+					var options = '<option value="">__SELECT_TAX_TYPE__</option>';
 					$.each(taxTypeLabels, function(value, label) {
 						var isSelected = String(value) === String(selected);
 						options += '<option value="' + furafoza_escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furafoza_escapeHtml(label) + '</option>';
@@ -146,7 +145,7 @@ class TaxRateFields {
 				}
 
 				function furafoza_buildExemptionOptions(taxType, selected) {
-					var options = '<option value="">' + furafoza_escapeHtml('__SELECT_EXEMPTION_REASON__') + '</option>';
+					var options = '<option value="">__SELECT_EXEMPTION_REASON__</option>';
 					if (!taxType) {
 						if (selected) {
 							options = '<option value="' + furafoza_escapeHtml(selected) + '" selected="selected">' + furafoza_escapeHtml(selected) + '</option>' + options;
@@ -343,8 +342,8 @@ JS;
 		$script = str_replace( "__E_LABEL__", wp_json_encode( __( 'Exempt supplies', 'furat-for-zatca-integration' ) ), $script );
 		$script = str_replace( "__Z_LABEL__", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-zatca-integration' ) ), $script );
 		$script = str_replace( "__O_LABEL__", wp_json_encode( __( 'Non-taxable supplies', 'furat-for-zatca-integration' ) ), $script );
-		$script = str_replace( "__SELECT_TAX_TYPE__", wp_json_encode( __( 'Select tax type', 'furat-for-zatca-integration' ) ), $script );
-		$script = str_replace( "'__SELECT_EXEMPTION_REASON__'", wp_json_encode( __( 'Select exemption reason', 'furat-for-zatca-integration' ) ), $script );
+		$script = str_replace( "__SELECT_TAX_TYPE__", esc_html( __( 'Select tax type', 'furat-for-zatca-integration' ) ), $script );
+		$script = str_replace( "__SELECT_EXEMPTION_REASON__", esc_html( __( 'Select exemption reason', 'furat-for-zatca-integration' ) ), $script );
 		wp_add_inline_script( 'wc-settings-tax', $script, 'before' );
 	}
 
