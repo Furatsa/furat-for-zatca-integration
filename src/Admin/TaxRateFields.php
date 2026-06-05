@@ -20,7 +20,6 @@ class TaxRateFields {
 	// Register hooks used to extend the WooCommerce tax rate editor.
 	public function register(): void {
 		add_action( 'admin_footer', array( $this, 'print_tax_rate_template_patch' ), 1 );
-		//add_action( 'wp_ajax_woocommerce_tax_rates_save_changes', array( $this, 'capture_ajax_changes' ), 0 );
 		add_action( 'woocommerce_tax_rate_added', array( $this, 'save_added_rate_meta' ), 10, 2 );
 		add_action( 'woocommerce_tax_rate_updated', array( $this, 'save_updated_rate_meta' ), 10, 2 );
 		add_action( 'woocommerce_tax_rate_deleted', array( $this, 'delete_rate_meta' ) );

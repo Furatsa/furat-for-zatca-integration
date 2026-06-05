@@ -106,7 +106,7 @@ class QueueManager {
 	 * @return void
 	 */
 	public function enqueue_refund( int $refund_id, int $order_id ): void {
-		$this->enqueue_unique( self::REFUND_SYNC, array( 'refund_id' => $refund_id, 'order_id' => $order_id, 'attempt' => 0 ), 'furafoza_payment_sync' );
+		$this->enqueue_unique( self::REFUND_SYNC, array( 'refund_id' => $refund_id, 'order_id' => $order_id, 'attempt' => 0 ), 'furafoza_refund_sync' );
 	}
 
 	/**

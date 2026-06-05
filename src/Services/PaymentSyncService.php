@@ -108,19 +108,13 @@ class PaymentSyncService {
 		}
 
 		// Reuse an existing refund ID when one is already stored.
-		$existing = $refund->get_meta( '_furafoza_refund_id' );
+		/*$existing = $refund->get_meta( '_furafoza_refund_id' );
 		if ( $existing ) {
 			return $existing;
-		}
+		}*/
 
 		// Build the refund payload from the refund and parent order.
 		$payload = $this->mapper->refund_from_refund( $refund, $order );
-		/*
-		if ( empty( $payload['transaction_id'] ) ) {
-			$this->sync_payment( $order_id, $attempt );
-			$order   = wc_get_order( $order_id );
-			$payload = $this->mapper->refund_from_refund( $refund, $order );
-		}*/
 
 		// Send the refund payload to the remote API.
 		$response = $this->api->create_refund( $payload );
