@@ -2,14 +2,14 @@
 /**
  * Furat item API service. Service that talks to the remote item endpoints.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\ApiResponse;
-use FuratWooCommerce\API\EndpointRegistry;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\ApiResponse;
+use FurafozaIntegration\API\EndpointRegistry;
 
 class ItemService {
 	// Endpoint helper for item-specific paths.
@@ -45,13 +45,13 @@ class ItemService {
 	/**
 	 * Update a remote item by its Furat ID.
 	 *
-	 * @param int|string $furat_id The remote item ID.
+	 * @param int|string $furafoza_id The remote item ID.
 	 * @param array<string, mixed> $payload Item payload data.
 	 * @return ApiResponse The remote API response.
 	 */
-	public function update( int|string $furat_id, array $payload ): ApiResponse {
+	public function update( int|string $furafoza_id, array $payload ): ApiResponse {
 		// Send the payload to the item update endpoint.
-		return $this->client->put( $this->endpoints->item( $furat_id ), $payload );
+		return $this->client->put( $this->endpoints->item( $furafoza_id ), $payload );
 	}
 }
 

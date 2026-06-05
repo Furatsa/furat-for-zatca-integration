@@ -2,14 +2,14 @@
 /**
  * Item synchronization. Coordinates item synchronization for WooCommerce products.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\Database\SyncHistoryRepository;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Database\SyncHistoryRepository;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\Support\Container;
 use WC_Product;
 
 class ItemSyncService {
@@ -52,31 +52,31 @@ class ItemSyncService {
 		// Build the payload for the remote item API.
 		$payload  = $this->mapper->from_product( $product );
 		// Reuse an existing remote item ID if one is already stored.
-		$furat_id = $product->get_meta( '_furat_item_id' );
+		$furafoza_id = $product->get_meta( '_furafoza_item_id' );
 		// Update the item when it already exists, otherwise create a new one.
-		$response = $furat_id ? $this->api->update( $furat_id, $payload ) : $this->api->create( $payload );
+		$response = $furafoza_id ? $this->api->update( $furafoza_id, $payload ) : $this->api->create( $payload );
 
 		// Persist success metadata when the remote API call succeeds.
 		if ( $response->is_success() ) {
 			// Prefer the returned ID, but keep the existing one if the API does not return it.
-			$new_id = $response->id() ?: $furat_id;
+			$new_id = $response->id() ?: $furafoza_id;
 			// Store the remote ID when one is available.
 			if ( $new_id ) {
-				$product->update_meta_data( '_furat_item_id', $new_id );
+				$product->update_meta_data( '_furafoza_item_id', $new_id );
 			}
 			// Record the sync timestamp and status.
-			$product->update_meta_data( '_furat_last_item_sync_at', current_time( 'mysql' ) );
-			$product->update_meta_data( '_furat_item_sync_status', 'synced' );
+			$product->update_meta_data( '_furafoza_last_item_sync_at', current_time( 'mysql' ) );
+			$product->update_meta_data( '_furafoza_item_sync_status', 'synced' );
 			// Save the product metadata after syncing.
 			$product->save();
 			// Record a successful sync attempt in history.
-			$this->history->record( array( 'entity_type' => 'item', 'entity_id' => $product_id, 'operation' => 'item_sync', 'status' => 'success', 'furat_id' => (string) $new_id, 'attempts' => $attempt ) );
+			$this->history->record( array( 'entity_type' => 'item', 'entity_id' => $product_id, 'operation' => 'item_sync', 'status' => 'success', 'furafoza_id' => (string) $new_id, 'attempts' => $attempt ) );
 			// Return the remote ID for callers that need it.
 			return $new_id;
 		}
 
 		// Mark the product as failed and keep the failure visible in logs and history.
-		$product->update_meta_data( '_furat_item_sync_status', 'failed' );
+		$product->update_meta_data( '_furafoza_item_sync_status', 'failed' );
 		$product->save();
 		$this->logger->error( 'Furat item sync failed.', array( 'product_id' => $product_id, 'message' => $response->message() ) );
 		$this->history->record( array( 'entity_type' => 'item', 'entity_id' => $product_id, 'operation' => 'item_sync', 'status' => 'failed', 'attempts' => $attempt, 'message' => $response->message(), 'context' => $payload ), true );

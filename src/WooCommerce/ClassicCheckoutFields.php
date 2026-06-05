@@ -8,10 +8,10 @@
  * - Persists values to order meta and user meta on `woocommerce_checkout_update_order_meta`
  * - Adds frontend JS to toggle tax fields visibility
  *
- * @package FuratWooCommerce\WooCommerce
+ * @package FurafozaIntegration\WooCommerce
  */
 
-namespace FuratWooCommerce\WooCommerce;
+namespace FurafozaIntegration\WooCommerce;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ class ClassicCheckoutFields {
      */
     public function add_checkout_fields( array $fields ): array {
         // Order/location fields (not part of billing/shipping addresses).
-        $fields['order']['furat_invoice_type'] = array(
+        $fields['order']['furafoza_invoice_type'] = array(
             'type'        => 'select',
             'label'       => esc_html__( 'Invoice Type', 'furat-for-zatca-integration' ),
             'required'    => true,
@@ -49,22 +49,22 @@ class ClassicCheckoutFields {
         );
 
         // Tax ID and Commercial Registration fields (order-level text fields).
-        $fields['order']['furat_tax_id'] = array(
+        $fields['order']['furafoza_tax_id'] = array(
             'type'        => 'text',
             'label'       => esc_html__( 'Tax ID (for Tax Invoice)', 'furat-for-zatca-integration' ),
             'required'    => false,
-            'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
+            'class'       => array( 'form-row-wide', 'furafoza-tax-invoice-field' ),
             'custom_attributes' => array(
                 'maxlength' => 15,
                 'pattern'   => '^3\d{13}3$',
             ),
         );
 
-        $fields['order']['furat_commercial_reg_no'] = array(
+        $fields['order']['furafoza_commercial_reg_no'] = array(
             'type'        => 'text',
             'label'       => esc_html__( 'Commercial Registration Number (for Tax Invoice)', 'furat-for-zatca-integration' ),
             'required'    => false,
-            'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
+            'class'       => array( 'form-row-wide', 'furafoza-tax-invoice-field' ),
             'custom_attributes' => array(
                 'maxlength' => 10,
                 'pattern'   => '^7\d{9}$',
@@ -72,11 +72,11 @@ class ClassicCheckoutFields {
         );
 
         // Building number in billing address so it persists with address data.
-        $fields['billing']['furat_bulding_no'] = array(
+        $fields['billing']['furafoza_bulding_no'] = array(
             'type'        => 'text',
             'label'       => esc_html__( 'Building Number (for Tax Invoice)', 'furat-for-zatca-integration' ),
             'required'    => false,
-            'class'       => array( 'form-row-wide', 'furat-tax-invoice-field' ),
+            'class'       => array( 'form-row-wide', 'furafoza-tax-invoice-field' ),
             'custom_attributes' => array(
                 'maxlength' => 4,
                 'pattern'   => '^[0-9]+$',
@@ -119,12 +119,12 @@ class ClassicCheckoutFields {
      * Adds WooCommerce notices on failure.
      */
     public function validate_checkout_fields(): void {
-        $invoice_type = $this->get_posted_value( 'furat_invoice_type' );
+        $invoice_type = $this->get_posted_value( 'furafoza_invoice_type' );
 
         if ( 'tax' === $invoice_type ) {
-            $tax_id = $this->get_posted_value( 'furat_tax_id' );
-            $commercial = $this->get_posted_value( 'furat_commercial_reg_no' );
-            $building = $this->get_posted_value( 'furat_bulding_no' );
+            $tax_id = $this->get_posted_value( 'furafoza_tax_id' );
+            $commercial = $this->get_posted_value( 'furafoza_commercial_reg_no' );
+            $building = $this->get_posted_value( 'furafoza_bulding_no' );
             $billing_company = $this->get_posted_value( 'billing_company' );
 
             if ( '' === $tax_id ) {
@@ -163,22 +163,22 @@ class ClassicCheckoutFields {
             return;
         }
 
-        $invoice_type = $this->get_posted_value( 'furat_invoice_type', $posted ) ?: 'simplified';
-        $order->update_meta_data( '_furat_invoice_type', $invoice_type );
+        $invoice_type = $this->get_posted_value( 'furafoza_invoice_type', $posted ) ?: 'simplified';
+        $order->update_meta_data( '_furafoza_invoice_type', $invoice_type );
 
         $fields = array( 'tax_id', 'commercial_reg_no', 'bulding_no' );
 
         if ( 'tax' === $invoice_type ) {
             foreach ( $fields as $fk ) {
-                $key = 'furat_' . $fk;
+                $key = 'furafoza_' . $fk;
                 $val = $this->get_posted_value( $key, $posted );
                 if ( '' !== $val ) {
-                    $order->update_meta_data( '_furat_' . $fk, $val );
+                    $order->update_meta_data( '_furafoza_' . $fk, $val );
                 }
             }
         } else {
             foreach ( $fields as $fk ) {
-                $order->delete_meta_data( '_furat_' . $fk );
+                $order->delete_meta_data( '_furafoza_' . $fk );
             }
         }
 
@@ -186,18 +186,18 @@ class ClassicCheckoutFields {
 
         if ( is_user_logged_in() ) {
             $user_id = get_current_user_id();
-            update_user_meta( $user_id, '_furat_invoice_type', $invoice_type );
+            update_user_meta( $user_id, '_furafoza_invoice_type', $invoice_type );
             if ( 'tax' === $invoice_type ) {
                 foreach ( $fields as $fk ) {
-                    $key = 'furat_' . $fk;
+                    $key = 'furafoza_' . $fk;
                     $val = $this->get_posted_value( $key, $posted );
                     if ( '' !== $val ) {
-                        update_user_meta( $user_id, '_furat_' . $fk, $val );
+                        update_user_meta( $user_id, '_furafoza_' . $fk, $val );
                     }
                 }
             } else {
                 foreach ( $fields as $fk ) {
-                    delete_user_meta( $user_id, '_furat_' . $fk );
+                    delete_user_meta( $user_id, '_furafoza_' . $fk );
                 }
             }
         }
@@ -213,20 +213,20 @@ class ClassicCheckoutFields {
 
         $script = <<<'JS'
             jQuery(function($){
-                function furat_toggleTaxFields() {
-                    var val = $('#furat_invoice_type').length ? $('#furat_invoice_type').val() : $('select[name="furat_invoice_type"]').val();
+                function furafoza_toggleTaxFields() {
+                    var val = $('#furafoza_invoice_type').length ? $('#furafoza_invoice_type').val() : $('select[name="furafoza_invoice_type"]').val();
                     if ( val === 'tax' ) {
-                        $('.furat-tax-invoice-field').closest('p,div').show();
-                        $('.furat-tax-invoice-field').prop('required', true);
+                        $('.furafoza-tax-invoice-field').closest('p,div').show();
+                        $('.furafoza-tax-invoice-field').prop('required', true);
                     } else {
-                        $('.furat-tax-invoice-field').closest('p,div').hide();
-                        $('.furat-tax-invoice-field').prop('required', false);
+                        $('.furafoza-tax-invoice-field').closest('p,div').hide();
+                        $('.furafoza-tax-invoice-field').prop('required', false);
                     }
                 }
 
-                furat_toggleTaxFields();
-                $(document.body).on('updated_checkout change', furat_toggleTaxFields );
-                $(document).on('change', 'select[name="furat_invoice_type"], #furat_invoice_type', furat_toggleTaxFields );
+                furafoza_toggleTaxFields();
+                $(document.body).on('updated_checkout change', furafoza_toggleTaxFields );
+                $(document).on('change', 'select[name="furafoza_invoice_type"], #furafoza_invoice_type', furafoza_toggleTaxFields );
             });
 JS;
 

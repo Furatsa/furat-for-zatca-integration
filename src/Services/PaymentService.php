@@ -2,14 +2,14 @@
 /**
  * Furat payment/refund API service. Service that talks to the remote payment and refund endpoints.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\ApiResponse;
-use FuratWooCommerce\API\EndpointRegistry;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\ApiResponse;
+use FurafozaIntegration\API\EndpointRegistry;
 
 class PaymentService {
 	// Low-level API client used for all payment requests.

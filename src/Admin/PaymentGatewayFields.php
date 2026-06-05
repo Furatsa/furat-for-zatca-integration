@@ -2,21 +2,21 @@
 /**
  * Adds Furat payment type selection to WooCommerce gateways.
  *
- * @package FuratWooCommerce\Admin
+ * @package FurafozaIntegration\Admin
  */
 
-namespace FuratWooCommerce\Admin;
+namespace FurafozaIntegration\Admin;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\EndpointRegistry;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
-use FuratWooCommerce\WooCommerce\Gateways\BacsGateway;
-use FuratWooCommerce\WooCommerce\Gateways\ChequeGateway;
-use FuratWooCommerce\WooCommerce\Gateways\CodGateway;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\EndpointRegistry;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
+use FurafozaIntegration\WooCommerce\Gateways\BacsGateway;
+use FurafozaIntegration\WooCommerce\Gateways\ChequeGateway;
+use FurafozaIntegration\WooCommerce\Gateways\CodGateway;
 use WC_Payment_Gateway;
 use WC_Payment_Gateways;
 
@@ -127,7 +127,7 @@ class PaymentGatewayFields {
 			return $fields;
 		}
 
-		if ( isset( $fields['furat_payment_type_id'] ) ) {
+		if ( isset( $fields['furafoza_payment_type_id'] ) ) {
 			return $fields;
 		}
 
@@ -136,7 +136,7 @@ class PaymentGatewayFields {
 			$options = array( '' => __( 'Use default (unable to load types)', 'furat-for-zatca-integration' ) );
 		}
 
-		$fields['furat_payment_type_id'] = array(
+		$fields['furafoza_payment_type_id'] = array(
 			'title'       => __( 'Furat payment type', 'furat-for-zatca-integration' ),
 			'type'        => 'select',
 			'description' => __( 'Used when syncing payments/invoices to Furat.', 'furat-for-zatca-integration' ),
@@ -154,7 +154,7 @@ class PaymentGatewayFields {
 	 * @return array<string, mixed>
 	 */
 	public function strip_non_option_fields( array $settings ): array {
-		unset( $settings['furat_payment_types_cache'] );
+		unset( $settings['furafoza_payment_types_cache'] );
 		return $settings;
 	}
 
@@ -184,7 +184,7 @@ class PaymentGatewayFields {
 
 		$this->payment_types_loaded = true;
 
-		$options = get_transient( 'furat_wc_payment_types' );
+		$options = get_transient( 'furafoza_payment_types' );
 		if ( is_array( $options ) && $options ) {
 			$this->payment_type_options = $options;
 			return $options;
@@ -228,7 +228,7 @@ class PaymentGatewayFields {
 		}
 
 		if ( count( $options ) > 1 ) {
-			set_transient( 'furat_wc_payment_types', $options, HOUR_IN_SECONDS );
+			set_transient( 'furafoza_payment_types', $options, HOUR_IN_SECONDS );
 		}
 
 		$this->payment_type_options = $options;

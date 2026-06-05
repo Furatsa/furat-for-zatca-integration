@@ -2,10 +2,10 @@
 /**
  * Customer payload mapper. Maps WordPress and WooCommerce customer data into the payload format expected by Furat.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
 // Import the WooCommerce order type for order-based payload mapping.
 use WC_Order;
@@ -25,7 +25,7 @@ class CustomerPayloadMapper {
 		// Read the user's billing last name from user meta.
 		$last  = (string) get_user_meta( $user->ID, 'billing_last_name', true );
 		// Read the invoice type to determine whether this user is a tax customer.
-		$invoice_type = (string) get_user_meta( $user->ID, '_furat_invoice_type', true );
+		$invoice_type = (string) get_user_meta( $user->ID, '_furafoza_invoice_type', true );
 		// Build the display name from either company or personal name depending on invoice type.
 		$name  = $invoice_type === 'tax'? get_user_meta( $user->ID, 'billing_company', true ) :trim( $first . ' ' . $last );
 		// Fall back to the display name or login name when no billing name is available.
@@ -51,9 +51,9 @@ class CustomerPayloadMapper {
 			// English customer name used by the remote system.
 			'name_en'        => $name_en,
 			// Tax identification number stored in user meta.
-			'tax_number'     => (string) get_user_meta( $user->ID, '_furat_tax_id', true ),
+			'tax_number'     => (string) get_user_meta( $user->ID, '_furafoza_tax_id', true ),
 			// Commercial registration number stored in user meta.
-			'license_number' => (string) get_user_meta( $user->ID, '_furat_commercial_reg_no', true ),
+			'license_number' => (string) get_user_meta( $user->ID, '_furafoza_commercial_reg_no', true ),
 			// Billing phone number.
 			'phone'          => (string) get_user_meta( $user->ID, 'billing_phone', true ),
 			// WordPress user email address.
@@ -61,7 +61,7 @@ class CustomerPayloadMapper {
 			// Concatenate the billing address lines into one address string.
 			'address'        => trim( (string) get_user_meta( $user->ID, 'billing_address_1', true ) . ' ' . (string) get_user_meta( $user->ID, 'billing_address_2', true ) ),
 			// Building number stored in custom user meta.
-			'buildingNumber' => (string) get_user_meta( $user->ID, '_furat_bulding_no', true ),
+			'buildingNumber' => (string) get_user_meta( $user->ID, '_furafoza_bulding_no', true ),
 			// Billing state or district.
 			'district'       => (string) get_user_meta( $user->ID, 'billing_state', true ),
 			// Billing city.
@@ -73,7 +73,7 @@ class CustomerPayloadMapper {
 		);
 
 		// Remove empty values, then allow other code to modify the payload before it is used.
-		return apply_filters( 'furat_wc_customer_payload', array_filter( $payload, static fn ( mixed $value ): bool => '' !== $value && null !== $value ), $user );
+		return apply_filters( 'furafoza_customer_payload', array_filter( $payload, static fn ( mixed $value ): bool => '' !== $value && null !== $value ), $user );
 	}
 
 	/**
@@ -84,7 +84,7 @@ class CustomerPayloadMapper {
 	 */
 	public function from_order( WC_Order $order ): array {
 		// Read the invoice type from the order meta so we can decide how to build the name.
-		$invoice_type = (string) $order->get_meta( '_furat_invoice_type' );
+		$invoice_type = (string) $order->get_meta( '_furafoza_invoice_type' );
 		
 		// Build the display name from company or personal billing data depending on invoice type.
 		$name = $invoice_type === 'tax'? $order->get_meta('billing_company' ) :trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
@@ -109,9 +109,9 @@ class CustomerPayloadMapper {
 			// English customer name used by the remote system.
 			'name_en'        => $name_en,
 			// Tax identification number stored on the order.
-			'tax_number'     => (string) $order->get_meta( '_furat_tax_id' ),
+			'tax_number'     => (string) $order->get_meta( '_furafoza_tax_id' ),
 			// Commercial registration number stored on the order.
-			'license_number' => (string) $order->get_meta( '_furat_commercial_reg_no' ),
+			'license_number' => (string) $order->get_meta( '_furafoza_commercial_reg_no' ),
 			// Billing phone number from the order.
 			'phone'          => $order->get_billing_phone(),
 			// Billing email address from the order.
@@ -119,7 +119,7 @@ class CustomerPayloadMapper {
 			// Concatenate both billing address lines into one address string.
 			'address'        => trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() ),
 			// Building number stored in order meta.
-			'buildingNumber' => (string) $order->get_meta( '_furat_bulding_no' ),
+			'buildingNumber' => (string) $order->get_meta( '_furafoza_bulding_no' ),
 			// Billing state or district.
 			'district'       => $order->get_billing_state(),
 			// Billing city.
@@ -131,7 +131,7 @@ class CustomerPayloadMapper {
 		);
 
 		// Remove empty values, then allow other code to modify the payload before it is used.
-		return apply_filters( 'furat_wc_customer_payload', array_filter( $payload, static fn ( mixed $value ): bool => '' !== $value && null !== $value ), $order );
+		return apply_filters( 'furafoza_customer_payload', array_filter( $payload, static fn ( mixed $value ): bool => '' !== $value && null !== $value ), $order );
 	}
 }
 

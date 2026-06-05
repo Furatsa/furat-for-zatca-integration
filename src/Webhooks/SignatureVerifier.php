@@ -2,12 +2,12 @@
 /**
  * Webhook signature verifier. Validates inbound webhook signatures from Furat.
  *
- * @package FuratWooCommerce\Webhooks
+ * @package FurafozaIntegration\Webhooks
  */
 
-namespace FuratWooCommerce\Webhooks;
+namespace FurafozaIntegration\Webhooks;
 
-use FuratWooCommerce\SettingsRepository;
+use FurafozaIntegration\SettingsRepository;
 use WP_REST_Request;
 
 class SignatureVerifier {

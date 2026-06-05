@@ -2,14 +2,14 @@
 /**
  * Settings access and sanitization. Provides access to plugin settings, defaults, sanitization, and masking helpers.
  *
- * @package FuratWooCommerce
+ * @package FurafozaIntegration
  */
 
-namespace FuratWooCommerce;
+namespace FurafozaIntegration;
 
 class SettingsRepository {
 	// Option name used to store all plugin settings in WordPress.
-	public const OPTION = 'furat_wc_settings';
+	public const OPTION = 'furafoza_settings';
 
 	/**
 	 * Return the default settings used when no saved options exist.
@@ -94,7 +94,7 @@ class SettingsRepository {
 	 */
 	public function api_base_url(): string {
 		// Allow the base URL to be filtered before normalizing trailing slashes.
-		return untrailingslashit( (string) apply_filters( 'furat_wc_api_base_url', $this->get( 'api_base_url', '' ) ) );
+		return untrailingslashit( (string) apply_filters( 'furafoza_api_base_url', $this->get( 'api_base_url', '' ) ) );
 	}
 
 	/**
@@ -146,7 +146,7 @@ class SettingsRepository {
 		$gateway_settings = get_option( 'woocommerce_' . $gateway_id . '_settings', array() );
 		if ( is_array( $gateway_settings ) ) {
 			// Prefer the plugin-specific payment type setting when it exists.
-			$value = $gateway_settings['furat_payment_type_id'] ?? '';
+			$value = $gateway_settings['furafoza_payment_type_id'] ?? '';
 			if ( '' !== (string) $value ) {
 				$value = absint( $value );
 				return $value > 0 ? $value : $fallback;

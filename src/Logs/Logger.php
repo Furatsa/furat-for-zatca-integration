@@ -2,12 +2,12 @@
 /**
  * WooCommerce logger wrapper.
  *
- * @package FuratWooCommerce\Logs
+ * @package FurafozaIntegration\Logs
  */
 
-namespace FuratWooCommerce\Logs;
+namespace FurafozaIntegration\Logs;
 
-use FuratWooCommerce\SettingsRepository;
+use FurafozaIntegration\SettingsRepository;
 
 class Logger {
 	// Identifier used to mark all logs from this plugin.

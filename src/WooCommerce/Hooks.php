@@ -2,16 +2,16 @@
 /**
  * WooCommerce lifecycle hooks. Integrates plugin sync jobs with WooCommerce lifecycle events.
  *
- * @package FuratWooCommerce\WooCommerce
+ * @package FurafozaIntegration\WooCommerce
  */
 
-namespace FuratWooCommerce\WooCommerce;
+namespace FurafozaIntegration\WooCommerce;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\Queue\QueueManager;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Queue\QueueManager;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 use WC_Order;
 
 class Hooks {
@@ -143,13 +143,13 @@ class Hooks {
 		$status = $order->get_status();
 		$allowed = in_array( $status, $this->settings->order_statuses(), true );
 		// Allow other code to override the eligibility decision.
-		$allowed = (bool) apply_filters( 'furat_wc_should_sync_order', $allowed, $order, $status );
+		$allowed = (bool) apply_filters( 'furafoza_should_sync_order', $allowed, $order, $status );
 		if ( ! $allowed ) {
 			return;
 		}
 
 		// Skip orders that already have a remote invoice.
-		if ( $order->get_meta( '_furat_invoice_id' ) ) {
+		if ( $order->get_meta( '_furafoza_invoice_id' ) ) {
 			return;
 		}
 

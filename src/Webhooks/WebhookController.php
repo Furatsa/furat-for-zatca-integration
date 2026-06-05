@@ -2,17 +2,17 @@
 /**
  * REST webhook controller.
  *
- * @package FuratWooCommerce\Webhooks
+ * @package FurafozaIntegration\Webhooks
  */
 
-namespace FuratWooCommerce\Webhooks;
+namespace FurafozaIntegration\Webhooks;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\Database\SyncHistoryRepository;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\Queue\QueueManager;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Database\SyncHistoryRepository;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\Queue\QueueManager;
+use FurafozaIntegration\Support\Container;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -52,7 +52,7 @@ class WebhookController {
 	 */
 	public function routes(): void {
 		register_rest_route(
-			'furat/v1',
+			'furafoza/v1',
 			'/webhook',
 			array(
 				'methods'             => 'POST',
@@ -81,7 +81,7 @@ class WebhookController {
 			return new WP_REST_Response( array( 'message' => 'Missing event' ), 422 );
 		}
 
-		do_action( 'furat_wc_webhook_received', $event, $payload );
+		do_action( 'furafoza_webhook_received', $event, $payload );
 		$this->history->record( array( 'entity_type' => 'webhook', 'entity_id' => 0, 'operation' => $event, 'status' => 'received', 'context' => $payload ) );
 		$this->queue->enqueue_webhook( $event, $payload );
 
@@ -108,14 +108,14 @@ class WebhookController {
 		$zatca_status   = (string) ( $payload['zatca_status'] ?? '' );
 		$status	 		= $zatca_status === 'SUCCESS' || $zatca_status === 'SUCCESS_WITH_WARNING' ? 'Refunded' : 'Zatca Failed';
 		$pdf_url     	= (string) ( $payload['zatca_pdf'] ?? '' );
-		$order      	= $this->find_order_by_meta( '_furat_transaction_id', $transaction_id );
+		$order      	= $this->find_order_by_meta( '_furafoza_transaction_id', $transaction_id );
 		
 		if ( $order ) {
-			$order->update_meta_data( '_furat_refund_status', $zatca_status );
+			$order->update_meta_data( '_furafoza_refund_status', $zatca_status );
 			$order->add_order_note( sprintf( 'Furat Zatca Refund updated: %s', $zatca_status ) );
-			$order->update_meta_data( '_furat_invoice_status', $status );
+			$order->update_meta_data( '_furafoza_invoice_status', $status );
 			$order->add_order_note( sprintf( 'Furat invoice updated: %s', $status ) );
-			$order->update_meta_data( '_furat_refund_pdf_url', $pdf_url );
+			$order->update_meta_data( '_furafoza_refund_pdf_url', $pdf_url );
 			$order->add_order_note( sprintf( 'Furat Zatca Refund PDF updated: %s', $pdf_url ) );
 			$order->save();
 		}
@@ -129,14 +129,14 @@ class WebhookController {
 		$zatca_status   = (string) ( $payload['zatca_status'] ?? '' );
 		$status	 		= $zatca_status === 'SUCCESS' || $zatca_status === 'SUCCESS_WITH_WARNING' ? 'Paid' : 'Zatca Failed';
 		$pdf_url     	= (string) ( $payload['zatca_pdf'] ?? '' );
-		$order      	= $this->find_order_by_meta( '_furat_transaction_id', $transaction_id );
+		$order      	= $this->find_order_by_meta( '_furafoza_transaction_id', $transaction_id );
 		
 		if ( $order ) {
-			$order->update_meta_data( '_furat_transaction_status', $zatca_status );
+			$order->update_meta_data( '_furafoza_transaction_status', $zatca_status );
 			$order->add_order_note( sprintf( 'Furat Zatca transaction updated: %s', $zatca_status ) );
-			$order->update_meta_data( '_furat_invoice_status', $status );
+			$order->update_meta_data( '_furafoza_invoice_status', $status );
 			$order->add_order_note( sprintf( 'Furat invoice updated: %s', $status ) );
-			$order->update_meta_data( '_furat_transaction_pdf_url', $pdf_url );
+			$order->update_meta_data( '_furafoza_transaction_pdf_url', $pdf_url );
 			$order->add_order_note( sprintf( 'Furat Zatca PDF updated: %s', $pdf_url ) );
 			$order->save();
 		}

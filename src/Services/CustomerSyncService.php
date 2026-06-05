@@ -2,14 +2,14 @@
 /**
  * Customer synchronization. Service responsible for syncing WordPress users and WooCommerce orders to Furat customers.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\Database\SyncHistoryRepository;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Database\SyncHistoryRepository;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\Support\Container;
 use WC_Order;
 use WP_User;
 
@@ -55,10 +55,10 @@ class CustomerSyncService {
 		}
 
 		// Check whether this user was already linked to a Furat customer.
-		$existing = get_user_meta( $user_id, '_furat_customer_id', true );
+		$existing = get_user_meta( $user_id, '_furafoza_customer_id', true );
 		// If a mapping already exists, mark the status and return the stored ID.
 		if ( $existing ) {
-			update_user_meta( $user_id, '_furat_customer_sync_status', 'already_synced' );
+			update_user_meta( $user_id, '_furafoza_customer_sync_status', 'already_synced' );
 			return $existing;
 		}
 
@@ -84,7 +84,7 @@ class CustomerSyncService {
 		}
 
 		// Record the failure locally so the sync status is visible in WordPress.
-		update_user_meta( $user_id, '_furat_customer_sync_status', 'failed' );
+		update_user_meta( $user_id, '_furafoza_customer_sync_status', 'failed' );
 		// Persist the failure details for debugging and auditing.
 		$this->record_failure( 'customer', $user_id, 'customer_sync', $response->message(), $attempt, $payload );
 		// Return null to signal that sync did not complete successfully.
@@ -110,7 +110,7 @@ class CustomerSyncService {
 		}
 
 		// Check whether the order already has a stored remote customer ID.
-		$existing = $order->get_meta( '_furat_customer_id' );
+		$existing = $order->get_meta( '_furafoza_customer_id' );
 		// Reuse the existing order-level mapping if one is already present.
 		if ( $existing ) {
 			return $existing;
@@ -127,7 +127,7 @@ class CustomerSyncService {
 
 		// Store the found ID on the order and save it back to the database.
 		if ( $found_id ) {
-			$order->update_meta_data( '_furat_customer_id', $found_id );
+			$order->update_meta_data( '_furafoza_customer_id', $found_id );
 			$order->save();
 			return $found_id;
 		}
@@ -136,7 +136,7 @@ class CustomerSyncService {
 		$response = $this->api->create( $payload );
 		// When creation succeeds, persist the new ID on the order.
 		if ( $response->is_success() && $response->id() ) {
-			$order->update_meta_data( '_furat_customer_id', $response->id() );
+			$order->update_meta_data( '_furafoza_customer_id', $response->id() );
 			$order->save();
 			return $response->id();
 		}
@@ -153,22 +153,22 @@ class CustomerSyncService {
 	 * Save the remote customer ID and success metadata for a WordPress user sync.
 	 *
 	 * @param int $user_id The WordPress user ID.
-	 * @param int|string $furat_id The Furat customer ID.
+	 * @param int|string $furafoza_id The Furat customer ID.
 	 * @param string $status The sync status to store.
 	 * @param int $attempt The retry attempt number.
 	 * @return int|string The remote customer ID.
 	 */
-	private function save_user_success( int $user_id, int|string $furat_id, string $status, int $attempt ): int|string {
+	private function save_user_success( int $user_id, int|string $furafoza_id, string $status, int $attempt ): int|string {
 		// Persist the mapped remote customer ID on the user profile.
-		update_user_meta( $user_id, '_furat_customer_id', $furat_id );
+		update_user_meta( $user_id, '_furafoza_customer_id', $furafoza_id );
 		// Record when the sync completed.
-		update_user_meta( $user_id, '_furat_customer_last_sync_at', current_time( 'mysql' ) );
+		update_user_meta( $user_id, '_furafoza_customer_last_sync_at', current_time( 'mysql' ) );
 		// Store the sync status so later code can see how this user was processed.
-		update_user_meta( $user_id, '_furat_customer_sync_status', $status );
+		update_user_meta( $user_id, '_furafoza_customer_sync_status', $status );
 		// Write a success record to the sync history table.
-		$this->history->record( array( 'entity_type' => 'customer', 'entity_id' => $user_id, 'operation' => 'customer_sync', 'status' => $status, 'furat_id' => (string) $furat_id, 'attempts' => $attempt ) );
+		$this->history->record( array( 'entity_type' => 'customer', 'entity_id' => $user_id, 'operation' => 'customer_sync', 'status' => $status, 'furafoza_id' => (string) $furafoza_id, 'attempts' => $attempt ) );
 		// Return the remote ID so callers can continue using it.
-		return $furat_id;
+		return $furafoza_id;
 	}
 
 	/**

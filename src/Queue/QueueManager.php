@@ -2,34 +2,34 @@
 /**
  * Action Scheduler queue manager. Schedules and retries background sync jobs through Action Scheduler.
  *
- * @package FuratWooCommerce\Queue
+ * @package FurafozaIntegration\Queue
  */
 
-namespace FuratWooCommerce\Queue;
+namespace FurafozaIntegration\Queue;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\Services\CustomerSyncService;
-use FuratWooCommerce\Services\InvoiceSyncService;
-use FuratWooCommerce\Services\ItemSyncService;
-use FuratWooCommerce\Services\PaymentSyncService;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\Services\CustomerSyncService;
+use FurafozaIntegration\Services\InvoiceSyncService;
+use FurafozaIntegration\Services\ItemSyncService;
+use FurafozaIntegration\Services\PaymentSyncService;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 
 class QueueManager {
 	// Action name for customer sync jobs.
-	public const CUSTOMER_SYNC = 'furat_wc_customer_sync';
+	public const CUSTOMER_SYNC = 'furafoza_customer_sync';
 	// Action name for item sync jobs.
-	public const ITEM_SYNC     = 'furat_wc_item_sync';
+	public const ITEM_SYNC     = 'furafoza_item_sync';
 	// Action name for invoice sync jobs.
-	public const INVOICE_SYNC  = 'furat_wc_invoice_sync';
+	public const INVOICE_SYNC  = 'furafoza_invoice_sync';
 	// Action name for payment sync jobs.
-	public const PAYMENT_SYNC  = 'furat_wc_payment_sync';
+	public const PAYMENT_SYNC  = 'furafoza_payment_sync';
 	// Action name for refund sync jobs.
-	public const REFUND_SYNC   = 'furat_wc_refund_sync';
+	public const REFUND_SYNC   = 'furafoza_refund_sync';
 	// Action name for webhook event processing.
-	public const WEBHOOK       = 'furat_wc_webhook';
+	public const WEBHOOK       = 'furafoza_webhook';
 
 	// Settings used for sync configuration.
 	private SettingsRepository $settings;
@@ -65,7 +65,7 @@ class QueueManager {
 	 * @return void
 	 */
 	public function enqueue_customer( int $user_id ): void {
-		$this->enqueue_unique( self::CUSTOMER_SYNC, array( 'user_id' => $user_id, 'attempt' => 0 ), 'furat_customer_sync' );
+		$this->enqueue_unique( self::CUSTOMER_SYNC, array( 'user_id' => $user_id, 'attempt' => 0 ), 'furafoza_customer_sync' );
 	}
 
 	/**
@@ -75,7 +75,7 @@ class QueueManager {
 	 * @return void
 	 */
 	public function enqueue_item( int $product_id ): void {
-		$this->enqueue_unique( self::ITEM_SYNC, array( 'product_id' => $product_id, 'attempt' => 0 ), 'furat_item_sync' );
+		$this->enqueue_unique( self::ITEM_SYNC, array( 'product_id' => $product_id, 'attempt' => 0 ), 'furafoza_item_sync' );
 	}
 
 	/**
@@ -85,7 +85,7 @@ class QueueManager {
 	 * @return void
 	 */
 	public function enqueue_invoice( int $order_id ): void {
-		$this->enqueue_unique( self::INVOICE_SYNC, array( 'order_id' => $order_id, 'attempt' => 0 ), 'furat_invoice_sync' );
+		$this->enqueue_unique( self::INVOICE_SYNC, array( 'order_id' => $order_id, 'attempt' => 0 ), 'furafoza_invoice_sync' );
 	}
 
 	/**
@@ -95,7 +95,7 @@ class QueueManager {
 	 * @return void
 	 */
 	public function enqueue_payment( int $order_id ): void {
-		$this->enqueue_unique( self::PAYMENT_SYNC, array( 'order_id' => $order_id, 'attempt' => 0 ), 'furat_payment_sync' );
+		$this->enqueue_unique( self::PAYMENT_SYNC, array( 'order_id' => $order_id, 'attempt' => 0 ), 'furafoza_payment_sync' );
 	}
 
 	/**
@@ -106,7 +106,7 @@ class QueueManager {
 	 * @return void
 	 */
 	public function enqueue_refund( int $refund_id, int $order_id ): void {
-		$this->enqueue_unique( self::REFUND_SYNC, array( 'refund_id' => $refund_id, 'order_id' => $order_id, 'attempt' => 0 ), 'furat_payment_sync' );
+		$this->enqueue_unique( self::REFUND_SYNC, array( 'refund_id' => $refund_id, 'order_id' => $order_id, 'attempt' => 0 ), 'furafoza_payment_sync' );
 	}
 
 	/**
@@ -117,7 +117,7 @@ class QueueManager {
 	 * @return void
 	 */
 	public function enqueue_webhook( string $event, array $payload ): void {
-		as_enqueue_async_action( self::WEBHOOK, array( 'event' => $event, 'payload' => $payload ), 'furat_webhook', true );
+		as_enqueue_async_action( self::WEBHOOK, array( 'event' => $event, 'payload' => $payload ), 'furafoza_webhook', true );
 	}
 
 	/**
@@ -225,8 +225,8 @@ class QueueManager {
 			return;
 		}
 		// Calculate the delay using exponential backoff with a maximum of 1 hour, and allow it to be filtered for testing or special cases.
-		$delay = (int) apply_filters( 'furat_wc_retry_delay', min( 3600, 60 * ( 2 ** $next_attempt ) ), $hook, $next_attempt, $base_args );
-		as_schedule_single_action( time() + $delay, $hook, array_merge( $base_args, array( 'attempt' => $next_attempt ) ), 'furat_retry', true );
+		$delay = (int) apply_filters( 'furafoza_retry_delay', min( 3600, 60 * ( 2 ** $next_attempt ) ), $hook, $next_attempt, $base_args );
+		as_schedule_single_action( time() + $delay, $hook, array_merge( $base_args, array( 'attempt' => $next_attempt ) ), 'furafoza_retry', true );
 	}
 }
 

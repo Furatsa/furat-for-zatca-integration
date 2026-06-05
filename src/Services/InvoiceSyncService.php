@@ -2,15 +2,15 @@
 /**
  * Invoice synchronization. Coordinates invoice synchronization for WooCommerce orders.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\Database\SyncHistoryRepository;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Database\SyncHistoryRepository;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 use WC_Order;
 
 class InvoiceSyncService {
@@ -59,7 +59,7 @@ class InvoiceSyncService {
 		}
 
 		// Reuse an existing invoice ID if this order was already synced.
-		$existing = $order->get_meta( '_furat_invoice_id' );
+		$existing = $order->get_meta( '_furafoza_invoice_id' );
 		// Return the stored invoice ID when one is present.
 		if ( $existing ) {
 			return $existing;
@@ -78,7 +78,7 @@ class InvoiceSyncService {
 			// Load the product for the current order line.
 			$product = $item->get_product();
 			// Sync products that do not yet have a remote item ID.
-			if ( $product && ! $product->get_meta( '_furat_item_id' ) ) {
+			if ( $product && ! $product->get_meta( '_furafoza_item_id' ) ) {
 				$this->items->sync_product( $product->get_id(), $attempt );
 			}
 		}
@@ -97,20 +97,20 @@ class InvoiceSyncService {
 		$response = $this->api->create( $payload );
 		// Persist the remote invoice details on success.
 		if ( $response->is_success() && $response->id() ) {
-			$order->update_meta_data( '_furat_invoice_id', $response->id() );
-			$order->update_meta_data( '_furat_invoice_status', $response->data()['data']['status'] ?? 'created' );
-			$order->update_meta_data( '_furat_invoice_synced_at', current_time( 'mysql' ) );
-			$order->update_meta_data( '_furat_transaction_id', $response->data()['data']['payments'][0]['transactions'][0]['id'] );
-			$order->delete_meta_data( '_furat_invoice_last_error' );
+			$order->update_meta_data( '_furafoza_invoice_id', $response->id() );
+			$order->update_meta_data( '_furafoza_invoice_status', $response->data()['data']['status'] ?? 'created' );
+			$order->update_meta_data( '_furafoza_invoice_synced_at', current_time( 'mysql' ) );
+			$order->update_meta_data( '_furafoza_transaction_id', $response->data()['data']['payments'][0]['transactions'][0]['id'] );
+			$order->delete_meta_data( '_furafoza_invoice_last_error' );
 			$order->add_order_note( sprintf( 'Furat invoice created. Invoice ID: %s', $response->id() ) );
 			$order->save();
-			$this->history->record( array( 'entity_type' => 'order', 'entity_id' => $order_id, 'operation' => 'invoice_sync', 'status' => 'success', 'furat_id' => (string) $response->id(), 'attempts' => $attempt ) );
-			do_action( 'furat_wc_after_invoice_sync', $order, $response );
+			$this->history->record( array( 'entity_type' => 'order', 'entity_id' => $order_id, 'operation' => 'invoice_sync', 'status' => 'success', 'furafoza_id' => (string) $response->id(), 'attempts' => $attempt ) );
+			do_action( 'furafoza_after_invoice_sync', $order, $response );
 			return $response->id();
 		}
 
 		// Store the error so administrators can inspect the failure later.
-		$order->update_meta_data( '_furat_invoice_last_error', $response->message() );
+		$order->update_meta_data( '_furafoza_invoice_last_error', $response->message() );
 		$order->add_order_note( sprintf( 'Furat invoice sync failed: %s', $response->message() ) );
 		$order->save();
 		$this->logger->error( 'Furat invoice sync failed.', array( 'order_id' => $order_id, 'message' => $response->message() ) );

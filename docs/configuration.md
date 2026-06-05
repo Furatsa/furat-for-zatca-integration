@@ -21,7 +21,7 @@ Invoice and payment sync depend on order lifecycle events and enabled sync flags
 
 Endpoint:
 
-`/wp-json/furat/v1/webhook`
+`/wp-json/furafoza/v1/webhook`
 
 The plugin checks HMAC SHA-256 signatures in `X-Furat-Signature` or `X-Hub-Signature-256` using the configured webhook secret.
 

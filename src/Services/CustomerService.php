@@ -2,14 +2,14 @@
 /**
  * Furat customer API service.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\ApiResponse;
-use FuratWooCommerce\API\EndpointRegistry;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\ApiResponse;
+use FurafozaIntegration\API\EndpointRegistry;
 
 // Service that talks to the remote customer endpoints.
 class CustomerService {

@@ -17,20 +17,20 @@
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  *
- * @package FuratWooCommerce
+ * @package FurafozaIntegration
  */
 
 defined( 'ABSPATH' ) || exit;
 
 // Shared plugin constants used across the bootstrap and runtime classes.
 // Current plugin version string.
-define( 'FURAT_WC_VERSION', '0.2.0' );
+define( 'FURAFOZA_VERSION', '0.2.0' );
 // Absolute path to the main plugin file.
-define( 'FURAT_WC_FILE', __FILE__ );
+define( 'FURAFOZA_FILE', __FILE__ );
 // Absolute filesystem path to the plugin directory.
-define( 'FURAT_WC_PATH', __DIR__ . '/' );
+define( 'FURAFOZA_PATH', __DIR__ . '/' );
 // Public URL to the plugin directory.
-define( 'FURAT_WC_URL', plugin_dir_url( __FILE__ ) );
+define( 'FURAFOZA_URL', plugin_dir_url( __FILE__ ) );
 
 // Prevent the plugin from loading on unsupported PHP versions.
 if ( PHP_VERSION_ID < 80200 ) {
@@ -47,23 +47,23 @@ if ( PHP_VERSION_ID < 80200 ) {
 }
 
 // Prefer Composer's autoloader when it is available.
-$furat_wc_autoload = FURAT_WC_PATH . 'vendor/autoload.php';
+$furafoza_autoload = FURAFOZA_PATH . 'vendor/autoload.php';
 
 // Load Composer dependencies in production installs.
-if ( file_exists( $furat_wc_autoload ) ) {
-	require_once $furat_wc_autoload;
+if ( file_exists( $furafoza_autoload ) ) {
+	require_once $furafoza_autoload;
 } else {
 	// Fall back to the plugin's PSR-4 style autoloader in development installs.
 	// Register a lightweight autoloader for local development and source installs.
 	spl_autoload_register(
 		static function ( string $class ): void {
-			$prefix = 'FuratWooCommerce\\';
+			$prefix = 'FurafozaIntegration\\';
 			if ( 0 !== strpos( $class, $prefix ) ) {
 				return;
 			}
 
 			$relative = substr( $class, strlen( $prefix ) );
-			$file     = FURAT_WC_PATH . 'src/' . str_replace( '\\', '/', $relative ) . '.php';
+			$file     = FURAFOZA_PATH . 'src/' . str_replace( '\\', '/', $relative ) . '.php';
 
 			if ( file_exists( $file ) ) {
 				require_once $file;
@@ -74,13 +74,13 @@ if ( file_exists( $furat_wc_autoload ) ) {
 
 // Register lifecycle hooks before the plugin boots on `plugins_loaded`.
 // Run the plugin activation and deactivation callbacks through WordPress.
-register_activation_hook( __FILE__, array( FuratWooCommerce\Plugin::class, 'activate' ) );
-register_deactivation_hook( __FILE__, array( FuratWooCommerce\Plugin::class, 'deactivate' ) );
+register_activation_hook( __FILE__, array( FurafozaIntegration\Plugin::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( FurafozaIntegration\Plugin::class, 'deactivate' ) );
 
 // Boot the plugin once all other plugins have loaded.
 add_action(
 	'plugins_loaded',
 	static function (): void {
-		FuratWooCommerce\Plugin::instance()->boot();
+		FurafozaIntegration\Plugin::instance()->boot();
 	}
 );

@@ -2,12 +2,12 @@
 /**
  * Payment payload mapper. Maps orders and refunds into payment-related payloads.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\SettingsRepository;
+use FurafozaIntegration\SettingsRepository;
 use WC_Order;
 use WC_Order_Refund;
 
@@ -23,9 +23,9 @@ class PaymentPayloadMapper {
 	 */
 	public function transaction_from_order( WC_Order $order ): array {
 		// Try the invoice payment ID first, then fall back to the invoice ID.
-		$payment_id = $order->get_meta( '_furat_invoice_payment_id' );
+		$payment_id = $order->get_meta( '_furafoza_invoice_payment_id' );
 		if ( ! $payment_id ) {
-			$payment_id = $order->get_meta( '_furat_invoice_id' );
+			$payment_id = $order->get_meta( '_furafoza_invoice_id' );
 		}
 
 		// Resolve the remote payment type from the WooCommerce gateway.
@@ -44,7 +44,7 @@ class PaymentPayloadMapper {
 		);
 
 		// Allow the payload to be customized before it is used.
-		return apply_filters( 'furat_wc_payment_payload', $payload, $order );
+		return apply_filters( 'furafoza_payment_payload', $payload, $order );
 	}
 
 	/**
@@ -59,11 +59,11 @@ class PaymentPayloadMapper {
 		$payload = array(
 			'amount'         => abs( (float) wc_format_decimal( $refund->get_amount() ) ),
 			'reason'         => $refund->get_reason() ?: sprintf( 'WooCommerce refund for order #%s', $order->get_order_number() ),
-			'transaction_id' => absint( $order->get_meta( '_furat_transaction_id' ) ),
+			'transaction_id' => absint( $order->get_meta( '_furafoza_transaction_id' ) ),
 		);
 
 		// Allow the refund payload to be customized before it is used.
-		return apply_filters( 'furat_wc_refund_payload', $payload, $refund, $order );
+		return apply_filters( 'furafoza_refund_payload', $payload, $refund, $order );
 	}
 }
 

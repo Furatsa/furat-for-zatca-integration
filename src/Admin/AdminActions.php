@@ -2,19 +2,19 @@
 /**
  * Admin actions.
  *
- * @package FuratWooCommerce\Admin
+ * @package FurafozaIntegration\Admin
  */
 
-namespace FuratWooCommerce\Admin;
+namespace FurafozaIntegration\Admin;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\EndpointRegistry;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\Queue\QueueManager;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\EndpointRegistry;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\Queue\QueueManager;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 
 class AdminActions {
 	// API client used for remote requests.
@@ -37,19 +37,19 @@ class AdminActions {
 	// Register all admin action handlers.
 	public function register(): void {
 		// Hook test_connection action.
-		add_action( 'admin_post_furat_wc_test_connection', array( $this, 'test_connection' ) );
+		add_action( 'admin_post_furafoza_test_connection', array( $this, 'test_connection' ) );
 		// Hook resync_invoice action.
-		add_action( 'admin_post_furat_wc_resync_invoice', array( $this, 'resync_invoice' ) );
+		add_action( 'admin_post_furafoza_resync_invoice', array( $this, 'resync_invoice' ) );
 		// Hook manual_sync action.
-		add_action( 'admin_post_furat_wc_manual_sync', array( $this, 'manual_sync' ) );
+		add_action( 'admin_post_furafoza_manual_sync', array( $this, 'manual_sync' ) );
 		// Hook bulk_sync action.
-		add_action( 'admin_post_furat_wc_bulk_sync', array( $this, 'bulk_sync' ) );
+		add_action( 'admin_post_furafoza_bulk_sync', array( $this, 'bulk_sync' ) );
 		// Hook export_history action.
-		add_action( 'admin_post_furat_wc_export_history', array( $this, 'export_history' ) );
+		add_action( 'admin_post_furafoza_export_history', array( $this, 'export_history' ) );
 		// Hook clear_cache action.
-		add_action( 'admin_post_furat_wc_clear_cache', array( $this, 'clear_cache' ) );
+		add_action( 'admin_post_furafoza_clear_cache', array( $this, 'clear_cache' ) );
 		// Hook AJAX tax constants handler.
-		add_action( 'wp_ajax_furat_wc_tax_constants', array( $this, 'ajax_tax_constants' ) );
+		add_action( 'wp_ajax_furafoza_tax_constants', array( $this, 'ajax_tax_constants' ) );
 	}
 
 	/**
@@ -62,9 +62,9 @@ class AdminActions {
 			wp_send_json_error( array( 'message' => __( 'You are not allowed to access tax constants.', 'furat-for-zatca-integration' ) ), 403 );
 		}
 
-		check_ajax_referer( 'furat_wc_tax_constants', 'nonce' );
+		check_ajax_referer( 'furafoza_tax_constants', 'nonce' );
 
-		$cached = get_transient( 'furat_wc_tax_constants' );
+		$cached = get_transient( 'furafoza_tax_constants' );
 		if ( is_array( $cached ) && $cached ) {
 			wp_send_json_success( $cached );
 		}
@@ -91,7 +91,7 @@ class AdminActions {
 			'TAXES_NAME_REASONS' => is_array( $tax_names ) ? $tax_names : array(),
 		);
 
-		set_transient( 'furat_wc_tax_constants', $payload, HOUR_IN_SECONDS );
+		set_transient( 'furafoza_tax_constants', $payload, HOUR_IN_SECONDS );
 		wp_send_json_success( $payload );
 	}
 
@@ -101,7 +101,7 @@ class AdminActions {
 	 * @return void
 	 */
 	public function test_connection(): void {
-		$this->guard( 'furat_wc_test_connection' );
+		$this->guard( 'furafoza_test_connection' );
 		$response = $this->api->get( EndpointRegistry::CURRENCIES );
 
 		$settings = get_option( SettingsRepository::OPTION, array() );
@@ -123,14 +123,14 @@ class AdminActions {
 	 * Rebuild the invoice sync job for the selected order.
 	 */
 	public function resync_invoice(): void {
-		$this->guard( 'furat_wc_resync_invoice', 'edit_shop_orders' );
+		$this->guard( 'furafoza_resync_invoice', 'edit_shop_orders' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$order_id = absint( $_GET['order_id'] ?? 0 );
 		if ( $order_id ) {
 			$order = wc_get_order( $order_id );
 			if ( $order ) {
-				$order->delete_meta_data( '_furat_invoice_id' );
+				$order->delete_meta_data( '_furafoza_invoice_id' );
 				$order->save();
 				$this->queue->enqueue_invoice( $order_id );
 			}
@@ -143,7 +143,7 @@ class AdminActions {
 	 * Queue a manual sync for the selected entity type and ID.
 	 */
 	public function manual_sync(): void {
-		$this->guard( 'furat_wc_manual_sync' );
+		$this->guard( 'furafoza_manual_sync' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type = sanitize_key( $_GET['type'] ?? '' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -166,7 +166,7 @@ class AdminActions {
 	 * Queue a small bulk sync batch from the admin tools page.
 	 */
 	public function bulk_sync(): void {
-		$this->guard( 'furat_wc_bulk_sync' );
+		$this->guard( 'furafoza_bulk_sync' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type  = sanitize_key( $_GET['type'] ?? '' );
 		$count = 0;
@@ -192,7 +192,7 @@ class AdminActions {
 			}
 		}
 
-		wp_safe_redirect( add_query_arg( 'furat_bulk_count', $count, wp_get_referer() ?: admin_url( 'admin.php?page=furat-wc-tools' ) ) );
+		wp_safe_redirect( add_query_arg( 'furafoza_bulk_count', $count, wp_get_referer() ?: admin_url( 'admin.php?page=furafoza-tools' ) ) );
 		exit;
 	}
 
@@ -200,16 +200,16 @@ class AdminActions {
 	 * Export the sync history table as a CSV download.
 	 */
 	public function export_history(): void {
-		$this->guard( 'furat_wc_export_history' );
+		$this->guard( 'furafoza_export_history' );
 		global $wpdb;
 
-		$table = $wpdb->prefix . 'furat_wc_sync_history';
-		$rows  = $wpdb->get_results( "SELECT id, entity_type, entity_id, operation, status, furat_id, attempts, message, updated_at FROM {$table} ORDER BY id DESC LIMIT 500", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+		$table = $wpdb->prefix . 'furafoza_sync_history';
+		$rows  = $wpdb->get_results( "SELECT id, entity_type, entity_id, operation, status, furafoza_id, attempts, message, updated_at FROM {$table} ORDER BY id DESC LIMIT 500", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
 
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename=furat-sync-history.csv' );
+		header( 'Content-Disposition: attachment; filename=furafoza-sync-history.csv' );
 		$out = fopen( 'php://output', 'w' );
-		fputcsv( $out, array( 'id', 'entity_type', 'entity_id', 'operation', 'status', 'furat_id', 'attempts', 'message', 'updated_at' ) );
+		fputcsv( $out, array( 'id', 'entity_type', 'entity_id', 'operation', 'status', 'furafoza_id', 'attempts', 'message', 'updated_at' ) );
 		foreach ( $rows ?: array() as $row ) {
 			fputcsv( $out, $row );
 		}
@@ -218,13 +218,13 @@ class AdminActions {
 	}
 
 	public function clear_cache(): void {
-		$this->guard( 'furat_wc_clear_cache' );
+		$this->guard( 'furafoza_clear_cache' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$type = sanitize_key( wp_unslash( $_GET['cache_type'] ?? '' ) );
 		$transients = array(
-			'tax_constants' => 'furat_wc_tax_constants',
-			'currencies'    => 'furat_wc_currencies',
-			'payment_types' => 'furat_wc_payment_types',
+			'tax_constants' => 'furafoza_tax_constants',
+			'currencies'    => 'furafoza_currencies',
+			'payment_types' => 'furafoza_payment_types',
 		);
 
 		if ( isset( $transients[ $type ] ) ) {
@@ -233,15 +233,15 @@ class AdminActions {
 			/* translators: %s: Cache type name (e.g. tax constants). */
 			$message = sprintf( __( 'Furat %s cache cleared successfully.', 'furat-for-zatca-integration' ), str_replace( '_', ' ', $type ) );
 			$url = add_query_arg( array(
-				'furat_notice'     => 'success',
-				'furat_notice_msg' => rawurlencode( $message ),
-			), wp_get_referer() ?: admin_url( 'admin.php?page=furat-wc-tools' ) );
+				'furafoza_notice'     => 'success',
+				'furafoza_notice_msg' => rawurlencode( $message ),
+			), wp_get_referer() ?: admin_url( 'admin.php?page=furafoza-tools' ) );
 
 			wp_safe_redirect( $url );
 			exit;
 		}
 
-		wp_safe_redirect( wp_get_referer() ?: admin_url( 'admin.php?page=furat-wc-tools' ) );
+		wp_safe_redirect( wp_get_referer() ?: admin_url( 'admin.php?page=furafoza-tools' ) );
 		exit;
 	}
 
@@ -255,9 +255,9 @@ class AdminActions {
 		$url = add_query_arg(
 			array(
 				'page'             => 'wc-settings',
-				'tab'              => 'furat',
-				'furat_notice'     => $type,
-				'furat_notice_msg' => rawurlencode( $message ),
+				'tab'              => 'furafoza',
+				'furafoza_notice'     => $type,
+				'furafoza_notice_msg' => rawurlencode( $message ),
 			),
 			admin_url( 'admin.php' )
 		);

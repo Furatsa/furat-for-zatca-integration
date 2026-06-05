@@ -2,16 +2,16 @@
 /**
  * Furat tools and diagnostics page. Renders the tools and diagnostics page for the plugin.
  *
- * @package FuratWooCommerce\Admin
+ * @package FurafozaIntegration\Admin
  */
 
-namespace FuratWooCommerce\Admin;
+namespace FurafozaIntegration\Admin;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\Database\SyncHistoryRepository;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Database\SyncHistoryRepository;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 
 class ToolsPage {
 	// Plugin settings used for checks and URLs.
@@ -37,7 +37,7 @@ class ToolsPage {
 
 	// Register the tools submenu under WooCommerce.
 	public function menu(): void {
-		add_submenu_page( 'woocommerce', __( 'Furat Tools', 'furat-for-zatca-integration' ), __( 'Furat Tools', 'furat-for-zatca-integration' ), 'manage_woocommerce', 'furat-wc-tools', array( $this, 'render' ) );
+		add_submenu_page( 'woocommerce', __( 'Furat Tools', 'furat-for-zatca-integration' ), __( 'Furat Tools', 'furat-for-zatca-integration' ), 'manage_woocommerce', 'furafoza-tools', array( $this, 'render' ) );
 	}
 
 	/**
@@ -47,13 +47,13 @@ class ToolsPage {
 	 */
 	public function settings_notice(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( empty( $_GET['furat_notice'] ) ) {
+		if ( empty( $_GET['furafoza_notice'] ) ) {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$type = 'success' === sanitize_key( $_GET['furat_notice'] ) ? 'success' : 'error';
+		$type = 'success' === sanitize_key( $_GET['furafoza_notice'] ) ? 'success' : 'error';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$msg  = sanitize_text_field( wp_unslash( $_GET['furat_notice_msg'] ?? '' ) );
+		$msg  = sanitize_text_field( wp_unslash( $_GET['furafoza_notice_msg'] ?? '' ) );
 		printf( '<div class="notice notice-%s"><p>%s</p></div>', esc_attr( $type ), esc_html( $msg ) );
 	}
 
@@ -67,7 +67,7 @@ class ToolsPage {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Furat Tools', 'furat-for-zatca-integration' ); ?></h1>
 			<h2><?php esc_html_e( 'Health Check', 'furat-for-zatca-integration' ); ?></h2>
-			<?php $bulk_count = filter_input( INPUT_GET, 'furat_bulk_count', FILTER_VALIDATE_INT ); ?>
+			<?php $bulk_count = filter_input( INPUT_GET, 'furafoza_bulk_count', FILTER_VALIDATE_INT ); ?>
 			<?php if ( $bulk_count ) : ?>
 				<div class="notice notice-success"><p><?php
 									/* translators: %d: number of queued jobs */
@@ -81,20 +81,20 @@ class ToolsPage {
 				<li><?php echo esc_html( function_exists( 'as_enqueue_async_action' ) ? __( 'Action Scheduler: available', 'furat-for-zatca-integration' ) : __( 'Action Scheduler: missing', 'furat-for-zatca-integration' ) ); ?></li>
 				<li><?php echo esc_html( $this->settings->api_token() ? __( 'API token: configured', 'furat-for-zatca-integration' ) : __( 'API token: missing', 'furat-for-zatca-integration' ) ); ?></li>
 				<li><?php echo esc_html( $this->settings->webhook_secret() ? __( 'Webhook secret: configured', 'furat-for-zatca-integration' ) : __( 'Webhook secret: missing', 'furat-for-zatca-integration' ) ); ?></li>
-				<li><?php echo esc_html( 'Webhook URL: ' . rest_url( 'furat/v1/webhook' ) ); ?></li>
+				<li><?php echo esc_html( 'Webhook URL: ' . rest_url( 'furafoza/v1/webhook' ) ); ?></li>
 			</ul>
 			<h2><?php esc_html_e( 'Bulk Sync', 'furat-for-zatca-integration' ); ?></h2>
 			<p>
 				<?php foreach ( array( 'customers' => __( 'Customers', 'furat-for-zatca-integration' ), 'products' => __( 'Products', 'furat-for-zatca-integration' ), 'orders' => __( 'Orders / Invoices', 'furat-for-zatca-integration' ), 'payments' => __( 'Payments', 'furat-for-zatca-integration' ) ) as $type => $label ) : ?>
-					<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_bulk_sync&type=' . $type ), 'furat_wc_bulk_sync' ) ); ?>"><?php echo esc_html( $label ); ?></a>
+					<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_bulk_sync&type=' . $type ), 'furafoza_bulk_sync' ) ); ?>"><?php echo esc_html( $label ); ?></a>
 				<?php endforeach; ?>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_export_history' ), 'furat_wc_export_history' ) ); ?>"><?php esc_html_e( 'Export history', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_export_history' ), 'furafoza_export_history' ) ); ?>"><?php esc_html_e( 'Export history', 'furat-for-zatca-integration' ); ?></a>
 			</p>
 			<h2><?php esc_html_e( 'Cache Management', 'furat-for-zatca-integration' ); ?></h2>
 			<p>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=tax_constants' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Tax Constants Cache', 'furat-for-zatca-integration' ); ?></a>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=currencies' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Currencies Cache', 'furat-for-zatca-integration' ); ?></a>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_clear_cache&cache_type=payment_types' ), 'furat_wc_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Payment Types Cache', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_clear_cache&cache_type=tax_constants' ), 'furafoza_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Tax Constants Cache', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_clear_cache&cache_type=currencies' ), 'furafoza_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Currencies Cache', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_clear_cache&cache_type=payment_types' ), 'furafoza_clear_cache' ) ); ?>"><?php esc_html_e( 'Clear Payment Types Cache', 'furat-for-zatca-integration' ); ?></a>
 			</p>
 			<h2><?php esc_html_e( 'Sync History', 'furat-for-zatca-integration' ); ?></h2>
 			<?php $this->render_rows( $this->history->latest( false, 25 ) ); ?>
@@ -123,7 +123,7 @@ class ToolsPage {
 				absint( $row['entity_id'] ),
 				esc_html( (string) $row['operation'] ),
 				esc_html( (string) $row['status'] ),
-				esc_html( (string) $row['furat_id'] ),
+				esc_html( (string) $row['furafoza_id'] ),
 				absint( $row['attempts'] ),
 				esc_html( (string) $row['message'] ),
 				esc_html( (string) $row['updated_at'] )

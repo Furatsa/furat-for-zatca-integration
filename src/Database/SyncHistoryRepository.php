@@ -2,10 +2,10 @@
 /**
  * Sync history persistence.
  *
- * @package FuratWooCommerce\Database
+ * @package FurafozaIntegration\Database
  */
 
-namespace FuratWooCommerce\Database;
+namespace FurafozaIntegration\Database;
 
 class SyncHistoryRepository {
 	/**
@@ -19,7 +19,7 @@ class SyncHistoryRepository {
 		global $wpdb;
 
 		// Select the appropriate table based on whether this is a failed record.
-		$table = $failed ? $wpdb->prefix . 'furat_wc_failed_jobs' : $wpdb->prefix . 'furat_wc_sync_history';
+		$table = $failed ? $wpdb->prefix . 'furafoza_failed_jobs' : $wpdb->prefix . 'furafoza_sync_history';
 		// Get the current timestamp in WordPress format.
 		$now   = current_time( 'mysql' );
 
@@ -31,7 +31,7 @@ class SyncHistoryRepository {
 				'entity_id'   => 0,
 				'operation'   => '',
 				'status'      => $failed ? 'failed' : 'success',
-				'furat_id'    => null,
+				'furafoza_id'    => null,
 				'attempts'    => 0,
 				'message'     => '',
 				'context'     => array(),
@@ -57,7 +57,7 @@ class SyncHistoryRepository {
 		global $wpdb;
 
 		// Choose the table based on whether we want failed records.
-		$table = $failed ? $wpdb->prefix . 'furat_wc_failed_jobs' : $wpdb->prefix . 'furat_wc_sync_history';
+		$table = $failed ? $wpdb->prefix . 'furafoza_failed_jobs' : $wpdb->prefix . 'furafoza_sync_history';
 		// Build the query to fetch the latest records.
 		$sql   = $wpdb->prepare( "SELECT * FROM {$table} ORDER BY id DESC LIMIT %d", max( 1, $limit ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 

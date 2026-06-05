@@ -2,18 +2,18 @@
 /**
  * WooCommerce settings tab. Renders and saves the plugin settings tab inside WooCommerce settings.
  *
- * @package FuratWooCommerce\Admin
+ * @package FurafozaIntegration\Admin
  */
 
-namespace FuratWooCommerce\Admin;
+namespace FurafozaIntegration\Admin;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\EndpointRegistry;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\EndpointRegistry;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 
 class SettingsPage {
 	// Stored plugin settings.
@@ -38,9 +38,9 @@ class SettingsPage {
 		// Add the Furat settings tab.
 		add_filter( 'woocommerce_settings_tabs_array', array( $this, 'add_tab' ), 50 );
 		// Render the settings page content.
-		add_action( 'woocommerce_settings_tabs_furat', array( $this, 'render' ) );
+		add_action( 'woocommerce_settings_tabs_furafoza', array( $this, 'render' ) );
 		// Save the settings when WooCommerce updates the tab.
-		add_action( 'woocommerce_update_options_furat', array( $this, 'save' ) );
+		add_action( 'woocommerce_update_options_furafoza', array( $this, 'save' ) );
 		// Enqueue the tax-code helper script for the admin settings screen.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_tax_code_script' ) );
 	}
@@ -52,7 +52,7 @@ class SettingsPage {
 	 * @return array<string, string>
 	 */
 	public function add_tab( array $tabs ): array {
-		$tabs['furat'] = __( 'Furat', 'furat-for-zatca-integration' );
+		$tabs['furafoza'] = __( 'Furat', 'furat-for-zatca-integration' );
 		return $tabs;
 	}
 
@@ -74,17 +74,17 @@ class SettingsPage {
 		<table class="form-table" role="presentation">
 			<?php foreach ( $fields as $key => $field ) : ?>
 				<tr>
-					<th scope="row"><label for="furat_wc_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $field['label'] ); ?></label></th>
+					<th scope="row"><label for="furafoza_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $field['label'] ); ?></label></th>
 					<td><?php $this->render_field( $key, $field, $values[ $key ] ?? '' ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 		</table>
 		<p>
-			<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_test_connection' ), 'furat_wc_test_connection' ) ); ?>">
+			<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_test_connection' ), 'furafoza_test_connection' ) ); ?>">
 				<?php esc_html_e( 'Test Connection', 'furat-for-zatca-integration' ); ?>
 			</a>
 			<?php if ( $is_connected ) : ?>
-			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=furat-wc-tools' ) ); ?>">
+			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=furafoza-tools' ) ); ?>">
 				<?php esc_html_e( 'Furat Tools', 'furat-for-zatca-integration' ); ?>
 			</a>
 			<?php endif; ?>
@@ -104,7 +104,7 @@ class SettingsPage {
 		check_admin_referer( 'woocommerce-settings' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$input = isset( $_POST['furat_wc_settings'] ) && is_array( $_POST['furat_wc_settings'] ) ? wp_unslash( $_POST['furat_wc_settings'] ) : array();
+		$input = isset( $_POST['furafoza_settings'] ) && is_array( $_POST['furafoza_settings'] ) ? wp_unslash( $_POST['furafoza_settings'] ) : array();
 		update_option( SettingsRepository::OPTION, $this->settings->sanitize( $input ) );
 	}
 
@@ -164,8 +164,8 @@ class SettingsPage {
 	 * @return void
 	 */
 	private function render_field( string $key, array $field, mixed $value ): void {
-		$name = 'furat_wc_settings[' . esc_attr( $key ) . ']';
-		$id   = 'furat_wc_' . esc_attr( $key );
+		$name = 'furafoza_settings[' . esc_attr( $key ) . ']';
+		$id   = 'furafoza_' . esc_attr( $key );
 		$type = (string) $field['type'];
 
 		if ( 'checkbox' === $type ) {
@@ -205,12 +205,12 @@ class SettingsPage {
 	 * @return void
 	 */
 	public function enqueue_tax_code_script(): void {
-		if ( ! $this->is_furat_settings_screen() ) {
+		if ( ! $this->is_furafoza_settings_screen() ) {
 			return;
 		}
 
 		$script = <<<'JS'
-			window.furatWcTaxSettingsNonce = __FURAT_TAX_CONSTANTS_NONCE__;
+			window.furafozaTaxSettingsNonce = __FURAFOZA_TAX_CONSTANTS_NONCE__;
 			(function($) {
 				var taxConstants = null;
 				var taxConstantsLoaded = false;
@@ -222,7 +222,7 @@ class SettingsPage {
 							O: __O_LABEL__
 				};
 
-				function furat_escapeHtml(value) {
+				function furafoza_escapeHtml(value) {
 					return String(value)
 						.replace(/&/g, '&amp;')
 						.replace(/</g, '&lt;')
@@ -231,7 +231,7 @@ class SettingsPage {
 						.replace(/'/g, '&#039;');
 				}
 
-				function furat_fetchTaxConstants() {
+				function furafoza_fetchTaxConstants() {
 					if (taxConstantsLoaded) {
 						return $.Deferred().resolve(taxConstants || {}).promise();
 					}
@@ -251,8 +251,8 @@ class SettingsPage {
 						method: 'POST',
 						dataType: 'json',
 						data: {
-							action: 'furat_wc_tax_constants',
-							nonce: window.furatWcTaxSettingsNonce || ''
+							action: 'furafoza_tax_constants',
+							nonce: window.furafozaTaxSettingsNonce || ''
 						}
 					}).then(function(response) {
 						if (response && response.success && response.data) {
@@ -271,7 +271,7 @@ class SettingsPage {
 					return taxConstantsRequest;
 				}
 
-				function furat_normalizeTaxTypes(types) {
+				function furafoza_normalizeTaxTypes(types) {
 					if ($.isArray(types)) {
 						return types;
 					}
@@ -281,9 +281,9 @@ class SettingsPage {
 					return [];
 				}
 
-				function furat_buildTaxTypeOptions(selected, availableTypes) {
-							var options = '<option value="">' + furat_escapeHtml(__SELECT_TAX_TYPE__) + '</option>';
-					var types = furat_normalizeTaxTypes(availableTypes);
+				function furafoza_buildTaxTypeOptions(selected, availableTypes) {
+							var options = '<option value="">' + furafoza_escapeHtml(__SELECT_TAX_TYPE__) + '</option>';
+					var types = furafoza_normalizeTaxTypes(availableTypes);
 					if (!types.length) {
 						types = Object.keys(taxTypeLabels);
 					}
@@ -297,15 +297,15 @@ class SettingsPage {
 						if (isSelected) {
 							hasSelected = true;
 						}
-						options += '<option value="' + furat_escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furat_escapeHtml(label) + '</option>';
+						options += '<option value="' + furafoza_escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furafoza_escapeHtml(label) + '</option>';
 					});
 					if (selected && !hasSelected) {
-						options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
+						options = '<option value="' + furafoza_escapeHtml(selected) + '" selected="selected">' + furafoza_escapeHtml(selected) + '</option>' + options;
 					}
 					return options;
 				}
 
-				function furat_normalizeReasonMap(reasons) {
+				function furafoza_normalizeReasonMap(reasons) {
 					if ($.isArray(reasons)) {
 						var map = {};
 						$.each(reasons, function(index, code) {
@@ -321,58 +321,58 @@ class SettingsPage {
 					return {};
 				}
 
-				function furat_getReasonMap(taxType) {
+				function furafoza_getReasonMap(taxType) {
 					var constants = taxConstants || {};
 					var byName = constants.TAXES_NAME_REASONS || {};
-					var reasons = furat_normalizeReasonMap(byName[taxType] || {});
+					var reasons = furafoza_normalizeReasonMap(byName[taxType] || {});
 					if ($.isEmptyObject(reasons)) {
 						var byCode = constants.TAXES || {};
-						reasons = furat_normalizeReasonMap(byCode[taxType] || {});
+						reasons = furafoza_normalizeReasonMap(byCode[taxType] || {});
 					}
 					return reasons;
 				}
 
-				function furat_buildTaxCodeOptions(taxType, selected) {
-							var options = '<option value="">' + furat_escapeHtml(__SELECT_TAX_CODE__) + '</option>';
+				function furafoza_buildTaxCodeOptions(taxType, selected) {
+							var options = '<option value="">' + furafoza_escapeHtml(__SELECT_TAX_CODE__) + '</option>';
 					if (!taxType) {
 						if (selected) {
-							options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
+							options = '<option value="' + furafoza_escapeHtml(selected) + '" selected="selected">' + furafoza_escapeHtml(selected) + '</option>' + options;
 						}
 						return options;
 					}
 
-					var reasons = furat_getReasonMap(taxType);
+					var reasons = furafoza_getReasonMap(taxType);
 					var hasSelected = false;
 					$.each(reasons, function(code, label) {
 						var isSelected = String(code) === String(selected);
 						if (isSelected) {
 							hasSelected = true;
 						}
-						options += '<option value="' + furat_escapeHtml(code) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furat_escapeHtml(label) + '</option>';
+						options += '<option value="' + furafoza_escapeHtml(code) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furafoza_escapeHtml(label) + '</option>';
 					});
 					if (selected && !hasSelected) {
-						options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
+						options = '<option value="' + furafoza_escapeHtml(selected) + '" selected="selected">' + furafoza_escapeHtml(selected) + '</option>' + options;
 					}
 					return options;
 				}
 
-				function furat_refreshTaxTypeOptions() {
-					var $taxType = $('#furat_wc_default_tax_type');
+				function furafoza_refreshTaxTypeOptions() {
+					var $taxType = $('#furafoza_default_tax_type');
 					if (!$taxType.length) {
 						return;
 					}
 					var selected = $taxType.val() || '';
-					furat_fetchTaxConstants().always(function() {
+					furafoza_fetchTaxConstants().always(function() {
 						var constants = taxConstants || {};
 						var availableTypes = constants.TaxTypes || constants.taxTypes || constants.tax_types || [];
-						$taxType.html(furat_buildTaxTypeOptions(selected, availableTypes));
+						$taxType.html(furafoza_buildTaxTypeOptions(selected, availableTypes));
 						$taxType.val(selected);
 					});
 				}
 
-				function furat_refreshTaxCodeOptions() {
-					var $taxType = $('#furat_wc_default_tax_type');
-					var $taxCode = $('#furat_wc_default_tax_code');
+				function furafoza_refreshTaxCodeOptions() {
+					var $taxType = $('#furafoza_default_tax_type');
+					var $taxCode = $('#furafoza_default_tax_code');
 					if (!$taxType.length || !$taxCode.length) {
 						return;
 					}
@@ -381,8 +381,8 @@ class SettingsPage {
 						selected = $taxCode.val() || '';
 					}
 					var taxType = $taxType.val() || '';
-					furat_fetchTaxConstants().always(function() {
-						$taxCode.html(furat_buildTaxCodeOptions(taxType, selected));
+					furafoza_fetchTaxConstants().always(function() {
+						$taxCode.html(furafoza_buildTaxCodeOptions(taxType, selected));
 						$taxCode.val(selected);
 						$taxCode.removeAttr('data-selected');
 						$taxCode.trigger('change');
@@ -390,19 +390,19 @@ class SettingsPage {
 				}
 
 				$(function() {
-					furat_refreshTaxTypeOptions();
-					furat_refreshTaxCodeOptions();
-					$(document).on('change', '#furat_wc_default_tax_type', function() {
-						var $taxCode = $('#furat_wc_default_tax_code');
+					furafoza_refreshTaxTypeOptions();
+					furafoza_refreshTaxCodeOptions();
+					$(document).on('change', '#furafoza_default_tax_type', function() {
+						var $taxCode = $('#furafoza_default_tax_code');
 						$taxCode.attr('data-selected', '');
 						$taxCode.val('');
-						furat_refreshTaxCodeOptions();
+						furafoza_refreshTaxCodeOptions();
 					});
 				});
 			})(jQuery);
 JS;
 
-				$script = str_replace( "__FURAT_TAX_CONSTANTS_NONCE__", wp_json_encode( wp_create_nonce( 'furat_wc_tax_constants' ) ), $script );
+				$script = str_replace( "__FURAFOZA_TAX_CONSTANTS_NONCE__", wp_json_encode( wp_create_nonce( 'furafoza_tax_constants' ) ), $script );
 				$script = str_replace( "__S_LABEL__", wp_json_encode( __( 'Taxable supplies', 'furat-for-zatca-integration' ) ), $script );
 				$script = str_replace( "__E_LABEL__", wp_json_encode( __( 'Exempt supplies', 'furat-for-zatca-integration' ) ), $script );
 				$script = str_replace( "__Z_LABEL__", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-zatca-integration' ) ), $script );
@@ -440,7 +440,7 @@ JS;
 	 * @return array<string, string>
 	 */
 	private function payment_type_options(): array {
-		$options = get_transient( 'furat_wc_payment_types' );
+		$options = get_transient( 'furafoza_payment_types' );
 		if ( is_array( $options ) && $options ) {
 			return $options;
 		}
@@ -482,7 +482,7 @@ JS;
 		}
 
 		if ( count( $options ) > 1 ) {
-			set_transient( 'furat_wc_payment_types', $options, HOUR_IN_SECONDS );
+			set_transient( 'furafoza_payment_types', $options, HOUR_IN_SECONDS );
 		}
 
 		return $options;
@@ -494,7 +494,7 @@ JS;
 	 * @return array<string, string>
 	 */
 	private function currency_options(): array {
-		$options = get_transient( 'furat_wc_currencies' );
+		$options = get_transient( 'furafoza_currencies' );
 		if ( is_array( $options ) && $options ) {
 			return $options;
 		}
@@ -536,14 +536,14 @@ JS;
 		}
 
 		if ( count( $options ) > 1 ) {
-			set_transient( 'furat_wc_currencies', $options, HOUR_IN_SECONDS );
+			set_transient( 'furafoza_currencies', $options, HOUR_IN_SECONDS );
 		}
 
 		return $options;
 	}
 
 	// Check whether the current admin page is the Furat settings screen.
-	private function is_furat_settings_screen(): bool {
+	private function is_furafoza_settings_screen(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! is_admin() || ! isset( $_GET['page'], $_GET['tab'] ) ) {
 			return false;
@@ -552,6 +552,6 @@ JS;
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return 'wc-settings' === sanitize_key( $_GET['page'] )
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			&& 'furat' === sanitize_key( $_GET['tab'] );
+			&& 'furafoza' === sanitize_key( $_GET['tab'] );
 	}
 }

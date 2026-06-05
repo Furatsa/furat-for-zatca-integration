@@ -2,10 +2,10 @@
 /**
  * Cheque gateway with Furat field injection.
  *
- * @package FuratWooCommerce\WooCommerce\Gateways
+ * @package FurafozaIntegration\WooCommerce\Gateways
  */
 
-namespace FuratWooCommerce\WooCommerce\Gateways;
+namespace FurafozaIntegration\WooCommerce\Gateways;
 
 class ChequeGateway extends \WC_Gateway_Cheque {
 	// Initialize form fields and apply Furat field filters for REST/React compatibility.

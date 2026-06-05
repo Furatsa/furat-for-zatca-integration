@@ -2,10 +2,10 @@
 /**
  * Small service container.
  *
- * @package FuratWooCommerce\Support
+ * @package FurafozaIntegration\Support
  */
 
-namespace FuratWooCommerce\Support;
+namespace FurafozaIntegration\Support;
 
 use RuntimeException;
 

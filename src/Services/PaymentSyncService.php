@@ -2,15 +2,15 @@
 /**
  * Payment and refund synchronization. Coordinates payment and refund synchronization.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\Database\SyncHistoryRepository;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\Database\SyncHistoryRepository;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 use WC_Order;
 use WC_Order_Refund;
 
@@ -57,13 +57,13 @@ class PaymentSyncService {
 		}
 
 		// Reuse an existing remote payment ID when one is already stored.
-		$existing = $order->get_meta( '_furat_payment_id' );
+		$existing = $order->get_meta( '_furafoza_payment_id' );
 		if ( $existing ) {
 			return $existing;
 		}
 
 		// Ensure the order has a remote invoice before creating a payment.
-		if ( ! $order->get_meta( '_furat_invoice_id' ) ) {
+		if ( ! $order->get_meta( '_furafoza_invoice_id' ) ) {
 			$this->invoices->sync_order( $order_id, $attempt );
 			$order = wc_get_order( $order_id );
 		}
@@ -74,16 +74,16 @@ class PaymentSyncService {
 
 		// Persist success metadata when the remote call succeeds.
 		if ( $response->is_success() && $response->id() ) {
-			$order->update_meta_data( '_furat_payment_id', $response->id() );
-			$order->update_meta_data( '_furat_payment_status', 'paid' );
+			$order->update_meta_data( '_furafoza_payment_id', $response->id() );
+			$order->update_meta_data( '_furafoza_payment_status', 'paid' );
 			$order->add_order_note( sprintf( 'Furat payment created. Payment ID: %s', $response->id() ) );
 			$order->save();
-			$this->history->record( array( 'entity_type' => 'order', 'entity_id' => $order_id, 'operation' => 'payment_sync', 'status' => 'success', 'furat_id' => (string) $response->id(), 'attempts' => $attempt ) );
+			$this->history->record( array( 'entity_type' => 'order', 'entity_id' => $order_id, 'operation' => 'payment_sync', 'status' => 'success', 'furafoza_id' => (string) $response->id(), 'attempts' => $attempt ) );
 			return $response->id();
 		}
 
 		// Record the failure on the order and in the logs/history.
-		$order->update_meta_data( '_furat_payment_status', 'failed' );
+		$order->update_meta_data( '_furafoza_payment_status', 'failed' );
 		$order->add_order_note( sprintf( 'Furat payment sync failed: %s', $response->message() ) );
 		$order->save();
 		$this->logger->error( 'Furat payment sync failed.', array( 'order_id' => $order_id, 'message' => $response->message() ) );
@@ -108,7 +108,7 @@ class PaymentSyncService {
 		}
 
 		// Reuse an existing refund ID when one is already stored.
-		$existing = $refund->get_meta( '_furat_refund_id' );
+		$existing = $refund->get_meta( '_furafoza_refund_id' );
 		if ( $existing ) {
 			return $existing;
 		}
@@ -126,10 +126,10 @@ class PaymentSyncService {
 		$response = $this->api->create_refund( $payload );
 		// Persist success metadata when the remote call succeeds.
 		if ( $response->is_success() && $response->id() ) {
-			$refund->update_meta_data( '_furat_refund_id', $response->id() );
+			$refund->update_meta_data( '_furafoza_refund_id', $response->id() );
 			$refund->save();
 			$order->add_order_note( sprintf( 'Furat refund created. Refund ID: %s', $response->id() ) );
-			$this->history->record( array( 'entity_type' => 'refund', 'entity_id' => $refund_id, 'operation' => 'refund_sync', 'status' => 'success', 'furat_id' => (string) $response->id(), 'attempts' => $attempt ) );
+			$this->history->record( array( 'entity_type' => 'refund', 'entity_id' => $refund_id, 'operation' => 'refund_sync', 'status' => 'success', 'furafoza_id' => (string) $response->id(), 'attempts' => $attempt ) );
 			return $response->id();
 		}
 

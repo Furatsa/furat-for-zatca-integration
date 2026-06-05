@@ -2,14 +2,14 @@
 /**
  * Furat invoice API service. Service that talks to the remote invoice endpoints.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\ApiResponse;
-use FuratWooCommerce\API\EndpointRegistry;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\ApiResponse;
+use FurafozaIntegration\API\EndpointRegistry;
 
 class InvoiceService {
 	// Helper for building invoice-specific endpoint paths.
@@ -35,12 +35,12 @@ class InvoiceService {
 	/**
 	 * Fetch a remote invoice by its Furat ID.
 	 *
-	 * @param int|string $furat_id The remote invoice ID.
+	 * @param int|string $furafoza_id The remote invoice ID.
 	 * @return ApiResponse The remote API response.
 	 */
-	public function get( int|string $furat_id ): ApiResponse {
+	public function get( int|string $furafoza_id ): ApiResponse {
 		// Resolve the invoice endpoint for the requested ID.
-		return $this->client->get( $this->endpoints->invoice( $furat_id ) );
+		return $this->client->get( $this->endpoints->invoice( $furafoza_id ) );
 	}
 
 	/**

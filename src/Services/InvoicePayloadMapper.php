@@ -2,12 +2,12 @@
 /**
  * Invoice payload mapper. Builds invoice payloads from WooCommerce orders.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
-use FuratWooCommerce\SettingsRepository;
+use FurafozaIntegration\SettingsRepository;
 use WC_Order;
 
 class InvoicePayloadMapper {
@@ -37,9 +37,9 @@ class InvoicePayloadMapper {
 			// Resolve the product linked to this order line.
 			$product  = $item->get_product();
 			// Read the remote item ID from the product meta.
-			$furat_id = $product ? $product->get_meta( '_furat_item_id' ) : '';
+			$furafoza_id = $product ? $product->get_meta( '_furafoza_item_id' ) : '';
 			// Skip order lines that cannot be mapped to a remote item.
-			if ( ! $furat_id ) {
+			if ( ! $furafoza_id ) {
 				continue;
 			}
 
@@ -52,7 +52,7 @@ class InvoicePayloadMapper {
 			$price    = (float) wc_format_decimal( $order->get_item_total( $item, false, false ) );
 			// Build the remote invoice line structure expected by Furat.
 			$line = array(
-				'id'                => absint( $furat_id ),
+				'id'                => absint( $furafoza_id ),
 				'name'              => $item->get_name(),
 				'price'             => $price,
 				'quantity'          => (float) $item->get_quantity(),
@@ -151,7 +151,7 @@ class InvoicePayloadMapper {
 		);
 
 		// Allow other code to customize the invoice payload before it is sent.
-		return apply_filters( 'furat_wc_invoice_payload', $payload, $order );
+		return apply_filters( 'furafoza_invoice_payload', $payload, $order );
 	}
 
 	/**
@@ -177,7 +177,7 @@ class InvoicePayloadMapper {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT tax_type, exemption_reason FROM {$wpdb->prefix}furat_wc_tax_rate_meta WHERE tax_rate_id = %d",
+				"SELECT tax_type, exemption_reason FROM {$wpdb->prefix}furafoza_tax_rate_meta WHERE tax_rate_id = %d",
 				$tax_rate_id
 			),
 			ARRAY_A

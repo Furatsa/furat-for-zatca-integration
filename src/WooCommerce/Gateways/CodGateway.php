@@ -2,10 +2,10 @@
 /**
  * COD gateway with Furat field injection.
  *
- * @package FuratWooCommerce\WooCommerce\Gateways
+ * @package FurafozaIntegration\WooCommerce\Gateways
  */
 
-namespace FuratWooCommerce\WooCommerce\Gateways;
+namespace FurafozaIntegration\WooCommerce\Gateways;
 
 class CodGateway extends \WC_Gateway_COD {
 	// Initialize form fields and apply Furat field filters for REST/React compatibility.

@@ -2,10 +2,10 @@
 /**
  * Furat API endpoint paths. Central registry for Furat API endpoint paths and builders.
  *
- * @package FuratWooCommerce\API
+ * @package FurafozaIntegration\API
  */
 
-namespace FuratWooCommerce\API;
+namespace FurafozaIntegration\API;
 
 class EndpointRegistry {
 	// API endpoint for listing available currencies.

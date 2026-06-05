@@ -2,10 +2,10 @@
 /**
  * Database installer. Creates and upgrades the plugin database schema.
  *
- * @package FuratWooCommerce\Database
+ * @package FurafozaIntegration\Database
  */
 
-namespace FuratWooCommerce\Database;
+namespace FurafozaIntegration\Database;
 
 class Installer {
 	// Current database schema version number.
@@ -24,11 +24,11 @@ class Installer {
 		// Get the charset and collation for the tables.
 		$charset_collate = $wpdb->get_charset_collate();
 		// Define the table name for sync history.
-		$history_table   = $wpdb->prefix . 'furat_wc_sync_history';
+		$history_table   = $wpdb->prefix . 'furafoza_sync_history';
 		// Define the table name for failed jobs.
-		$failed_table    = $wpdb->prefix . 'furat_wc_failed_jobs';
+		$failed_table    = $wpdb->prefix . 'furafoza_failed_jobs';
 		// Define the table name for tax rate metadata.
-		$tax_meta_table  = $wpdb->prefix . 'furat_wc_tax_rate_meta';
+		$tax_meta_table  = $wpdb->prefix . 'furafoza_tax_rate_meta';
 
 		// Create the sync history table for tracking all sync attempts.
 		dbDelta(
@@ -38,7 +38,7 @@ class Installer {
 				entity_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				operation varchar(80) NOT NULL,
 				status varchar(30) NOT NULL,
-				furat_id varchar(100) DEFAULT NULL,
+				furafoza_id varchar(100) DEFAULT NULL,
 				attempts int unsigned NOT NULL DEFAULT 0,
 				message text NULL,
 				context longtext NULL,
@@ -58,7 +58,7 @@ class Installer {
 				entity_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				operation varchar(80) NOT NULL,
 				status varchar(30) NOT NULL DEFAULT 'failed',
-				furat_id varchar(100) DEFAULT NULL,
+				furafoza_id varchar(100) DEFAULT NULL,
 				attempts int unsigned NOT NULL DEFAULT 0,
 				message text NULL,
 				context longtext NULL,
@@ -84,6 +84,6 @@ class Installer {
 		);
 
 		// Persist the current schema version in WordPress options.
-		update_option( 'furat_wc_db_version', self::DB_VERSION );
+		update_option( 'furafoza_db_version', self::DB_VERSION );
 	}
 }

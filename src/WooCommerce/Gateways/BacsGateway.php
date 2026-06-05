@@ -2,10 +2,10 @@
 /**
  * BACS gateway with Furat field injection.
  *
- * @package FuratWooCommerce\WooCommerce\Gateways
+ * @package FurafozaIntegration\WooCommerce\Gateways
  */
 
-namespace FuratWooCommerce\WooCommerce\Gateways;
+namespace FurafozaIntegration\WooCommerce\Gateways;
 
 class BacsGateway extends \WC_Gateway_BACS {
 	// Initialize form fields and apply Furat field filters for REST/React compatibility.

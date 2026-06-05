@@ -2,13 +2,13 @@
 /**
  * Furat API client. Lightweight HTTP client for the Furat API
  *
- * @package FuratWooCommerce\API
+ * @package FurafozaIntegration\API
  */
 
-namespace FuratWooCommerce\API;
+namespace FurafozaIntegration\API;
 
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\SettingsRepository;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\SettingsRepository;
 use WP_Error;
 
 class ApiClient {
@@ -86,7 +86,7 @@ class ApiClient {
 		$args = array(
 			'method'  => strtoupper( $method ),
 			'timeout' => 30,
-			'headers' => apply_filters( 'furat_wc_api_headers', $headers, $path, $method ),
+			'headers' => apply_filters( 'furafoza_api_headers', $headers, $path, $method ),
 		);
 
 		if ( 'GET' !== strtoupper( $method ) ) {

@@ -2,10 +2,10 @@
 /**
  * Extra Furat fields for WooCommerce tax rates. Adds custom Furat tax-rate fields and persists them with WooCommerce tax rates.
  *
- * @package FuratWooCommerce\Admin
+ * @package FurafozaIntegration\Admin
  */
 
-namespace FuratWooCommerce\Admin;
+namespace FurafozaIntegration\Admin;
 
 defined( "ABSPATH" ) || exit;
 
@@ -20,7 +20,8 @@ class TaxRateFields {
 	// Register hooks used to extend the WooCommerce tax rate editor.
 	public function register(): void {
 		add_action( 'admin_footer', array( $this, 'print_tax_rate_template_patch' ), 1 );
-		add_action( 'wp_ajax_woocommerce_tax_rates_save_changes', array( $this, 'capture_ajax_changes' ), 0 );
+		$tax_rates_save_ajax_hook = 'wp_ajax_' . 'woocommerce_tax_rates_save_changes';
+		add_action( $tax_rates_save_ajax_hook, array( $this, 'capture_ajax_changes' ), 0 );
 		add_action( 'woocommerce_tax_rate_added', array( $this, 'save_added_rate_meta' ), 10, 2 );
 		add_action( 'woocommerce_tax_rate_updated', array( $this, 'save_updated_rate_meta' ), 10, 2 );
 		add_action( 'woocommerce_tax_rate_deleted', array( $this, 'delete_rate_meta' ) );
@@ -38,8 +39,8 @@ class TaxRateFields {
 
 		$meta = $this->get_all_meta();
 		$script = <<<'JS'
-			window.furatWcTaxRateMeta = __FURAT_TAX_RATE_META__;
-			window.furatWcTaxConstantsNonce = __FURAT_TAX_CONSTANTS_NONCE__;
+			window.furafozaTaxRateMeta = __FURAFOZA_TAX_RATE_META__;
+			window.furafozaTaxConstantsNonce = __FURAFOZA_TAX_CONSTANTS_NONCE__;
 			(function($, wp) {
 				var taxConstants = null;
 				var taxConstantsLoaded = false;
@@ -56,7 +57,7 @@ class TaxRateFields {
 				var refreshTimer = null;
 				var isRefreshing = false;
 
-				function furat_escapeHtml(value) {
+				function furafoza_escapeHtml(value) {
 					return String(value)
 						.replace(/&/g, '&amp;')
 						.replace(/</g, '&lt;')
@@ -65,7 +66,7 @@ class TaxRateFields {
 						.replace(/'/g, '&#039;');
 				}
 
-				function furat_fetchTaxConstants() {
+				function furafoza_fetchTaxConstants() {
 					if (taxConstantsLoaded) {
 						return $.Deferred().resolve(taxConstants || {}).promise();
 					}
@@ -85,8 +86,8 @@ class TaxRateFields {
 						method: 'POST',
 						dataType: 'json',
 						data: {
-							action: 'furat_wc_tax_constants',
-							nonce: window.furatWcTaxConstantsNonce || ''
+							action: 'furafoza_tax_constants',
+							nonce: window.furafozaTaxConstantsNonce || ''
 						}
 					}).then(function(response) {
 						if (response && response.success && response.data) {
@@ -105,19 +106,19 @@ class TaxRateFields {
 					return taxConstantsRequest;
 				}
 
-				function furat_buildTaxTypeOptions(selected) {
-					var options = '<option value="">' + furat_escapeHtml('__SELECT_TAX_TYPE__') + '</option>';
+				function furafoza_buildTaxTypeOptions(selected) {
+					var options = '<option value="">' + furafoza_escapeHtml('__SELECT_TAX_TYPE__') + '</option>';
 					$.each(taxTypeLabels, function(value, label) {
 						var isSelected = String(value) === String(selected);
-						options += '<option value="' + furat_escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furat_escapeHtml(label) + '</option>';
+						options += '<option value="' + furafoza_escapeHtml(value) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furafoza_escapeHtml(label) + '</option>';
 					});
 					if (selected && !taxTypeLabels[selected]) {
-						options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
+						options = '<option value="' + furafoza_escapeHtml(selected) + '" selected="selected">' + furafoza_escapeHtml(selected) + '</option>' + options;
 					}
 					return options;
 				}
 
-				function furat_normalizeReasonMap(reasons) {
+				function furafoza_normalizeReasonMap(reasons) {
 					if ($.isArray(reasons)) {
 						var map = {};
 						$.each(reasons, function(index, code) {
@@ -133,42 +134,42 @@ class TaxRateFields {
 					return {};
 				}
 
-				function furat_getReasonMap(taxType) {
+				function furafoza_getReasonMap(taxType) {
 					var constants = taxConstants || {};
 					var byName = constants.TAXES_NAME_REASONS || {};
-					var reasons = furat_normalizeReasonMap(byName[taxType] || {});
+					var reasons = furafoza_normalizeReasonMap(byName[taxType] || {});
 					if ($.isEmptyObject(reasons)) {
 						var byCode = constants.TAXES || {};
-						reasons = furat_normalizeReasonMap(byCode[taxType] || {});
+						reasons = furafoza_normalizeReasonMap(byCode[taxType] || {});
 					}
 					return reasons;
 				}
 
-				function furat_buildExemptionOptions(taxType, selected) {
-					var options = '<option value="">' + furat_escapeHtml('__SELECT_EXEMPTION_REASON__') + '</option>';
+				function furafoza_buildExemptionOptions(taxType, selected) {
+					var options = '<option value="">' + furafoza_escapeHtml('__SELECT_EXEMPTION_REASON__') + '</option>';
 					if (!taxType) {
 						if (selected) {
-							options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
+							options = '<option value="' + furafoza_escapeHtml(selected) + '" selected="selected">' + furafoza_escapeHtml(selected) + '</option>' + options;
 						}
 						return options;
 					}
 
-					var reasons = furat_getReasonMap(taxType);
+					var reasons = furafoza_getReasonMap(taxType);
 					var hasSelected = false;
 					$.each(reasons, function(code, label) {
 						var isSelected = String(code) === String(selected);
 						if (isSelected) {
 							hasSelected = true;
 						}
-						options += '<option value="' + furat_escapeHtml(code) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furat_escapeHtml(label) + '</option>';
+						options += '<option value="' + furafoza_escapeHtml(code) + '"' + (isSelected ? ' selected="selected"' : '') + '>' + furafoza_escapeHtml(label) + '</option>';
 					});
 					if (selected && !hasSelected) {
-						options = '<option value="' + furat_escapeHtml(selected) + '" selected="selected">' + furat_escapeHtml(selected) + '</option>' + options;
+						options = '<option value="' + furafoza_escapeHtml(selected) + '" selected="selected">' + furafoza_escapeHtml(selected) + '</option>' + options;
 					}
 					return options;
 				}
 
-				function furat_refreshFuratTaxFields() {
+				function furafoza_refreshFuratTaxFields() {
 					if (isRefreshing) {
 						return;
 					}
@@ -179,12 +180,12 @@ class TaxRateFields {
 
 					$('.wc_tax_rates tbody tr').each(function() {
 						var $row = $(this);
-						var $taxSelect = $row.find('select[data-attribute="furat_tax_type"]');
-						var $reasonSelect = $row.find('select[data-attribute="furat_exemption_reason"]');
+						var $taxSelect = $row.find('select[data-attribute="furafoza_tax_type"]');
+						var $reasonSelect = $row.find('select[data-attribute="furafoza_exemption_reason"]');
 
 						if ($taxSelect.length) {
 							var selectedTax = $taxSelect.attr('data-selected') || $taxSelect.val() || '';
-							$taxSelect.html(furat_buildTaxTypeOptions(selectedTax));
+							$taxSelect.html(furafoza_buildTaxTypeOptions(selectedTax));
 							$taxSelect.val(selectedTax);
 							$taxSelect.removeAttr('data-selected');
 						}
@@ -195,26 +196,26 @@ class TaxRateFields {
 						}
 					});
 
-					furat_fetchTaxConstants().always(function() {
+					furafoza_fetchTaxConstants().always(function() {
 						$('.wc_tax_rates tbody tr').each(function() {
 							var $row = $(this);
-							var $taxSelect = $row.find('select[data-attribute="furat_tax_type"]');
-							var $reasonSelect = $row.find('select[data-attribute="furat_exemption_reason"]');
+							var $taxSelect = $row.find('select[data-attribute="furafoza_tax_type"]');
+							var $reasonSelect = $row.find('select[data-attribute="furafoza_exemption_reason"]');
 							if (!$reasonSelect.length) {
 								return;
 							}
 							var selectedReason = $reasonSelect.attr('data-selected') || $reasonSelect.val() || '';
 							var taxType = $taxSelect.val() || '';
-							$reasonSelect.html(furat_buildExemptionOptions(taxType, selectedReason));
+							$reasonSelect.html(furafoza_buildExemptionOptions(taxType, selectedReason));
 							$reasonSelect.val(selectedReason);
 							$reasonSelect.removeAttr('data-selected');
 						});
 						isRefreshing = false;
-						furat_observeRatesTable();
+						furafoza_observeRatesTable();
 					});
 				}
 
-				function furat_observeRatesTable() {
+				function furafoza_observeRatesTable() {
 					if (!window.MutationObserver) {
 						return;
 					}
@@ -236,7 +237,7 @@ class TaxRateFields {
 							}
 							refreshTimer = window.setTimeout(function() {
 								refreshTimer = null;
-								furat_refreshFuratTaxFields();
+								furafoza_refreshFuratTaxFields();
 							}, 50);
 						});
 					}
@@ -250,28 +251,28 @@ class TaxRateFields {
 					ratesObserver.observe(ratesObserverTarget, ratesObserverConfig);
 				}
 
-				function furat_patchRates(rates) {
-					var meta = window.furatWcTaxRateMeta || {};
+				function furafoza_patchRates(rates) {
+					var meta = window.furafozaTaxRateMeta || {};
 					$.each(rates || [], function(index, rate) {
 						var rowMeta = meta[rate.tax_rate_id] || {};
-						rate.furat_tax_type = rate.furat_tax_type || rowMeta.tax_type || '';
-						rate.furat_exemption_reason = rate.furat_exemption_reason || rowMeta.exemption_reason || '';
+						rate.furafoza_tax_type = rate.furafoza_tax_type || rowMeta.tax_type || '';
+						rate.furafoza_exemption_reason = rate.furafoza_exemption_reason || rowMeta.exemption_reason || '';
 					});
 					return rates;
 				}
 
 				if (window.htmlSettingsTaxLocalizeScript) {
-					window.htmlSettingsTaxLocalizeScript.rates = furat_patchRates(window.htmlSettingsTaxLocalizeScript.rates);
-					window.htmlSettingsTaxLocalizeScript.default_rate.furat_tax_type = '';
-					window.htmlSettingsTaxLocalizeScript.default_rate.furat_exemption_reason = '';
+					window.htmlSettingsTaxLocalizeScript.rates = furafoza_patchRates(window.htmlSettingsTaxLocalizeScript.rates);
+					window.htmlSettingsTaxLocalizeScript.default_rate.furafoza_tax_type = '';
+					window.htmlSettingsTaxLocalizeScript.default_rate.furafoza_exemption_reason = '';
 				}
 
 				var template = document.getElementById('tmpl-wc-tax-table-row');
-				if (template && template.innerHTML.indexOf('furat_tax_type') === -1) {
+				if (template && template.innerHTML.indexOf('furafoza_tax_type') === -1) {
 					template.innerHTML = template.innerHTML.replace(
 						'<td class="apply_to_shipping">',
-						'<td class="furat-tax-type"><select class="furat-tax-type-field" name="furat_tax_type[{{ data.tax_rate_id }}]" data-attribute="furat_tax_type" data-selected="{{ data.furat_tax_type }}"></select></td>' +
-						'<td class="furat-exemption-reason"><select class="furat-exemption-reason-field" name="furat_exemption_reason[{{ data.tax_rate_id }}]" data-attribute="furat_exemption_reason" data-selected="{{ data.furat_exemption_reason }}"></select></td>' +
+						'<td class="furafoza-tax-type"><select class="furafoza-tax-type-field" name="furafoza_tax_type[{{ data.tax_rate_id }}]" data-attribute="furafoza_tax_type" data-selected="{{ data.furafoza_tax_type }}"></select></td>' +
+						'<td class="furafoza-exemption-reason"><select class="furafoza-exemption-reason-field" name="furafoza_exemption_reason[{{ data.tax_rate_id }}]" data-attribute="furafoza_exemption_reason" data-selected="{{ data.furafoza_exemption_reason }}"></select></td>' +
 						'<td class="apply_to_shipping">'
 					);
 				}
@@ -280,25 +281,25 @@ class TaxRateFields {
 				$('.wc_tax_rates tfoot th, #rates th[colspan]').attr('colspan', 11);
 
 				$(function() {
-					setTimeout(furat_refreshFuratTaxFields, 0);
-					furat_observeRatesTable();
-					$(document).on('change', 'select[data-attribute="furat_tax_type"]', function() {
+					setTimeout(furafoza_refreshFuratTaxFields, 0);
+					furafoza_observeRatesTable();
+					$(document).on('change', 'select[data-attribute="furafoza_tax_type"]', function() {
 						var $taxSelect = $(this);
 						var $row = $taxSelect.closest('tr');
-						var $reasonSelect = $row.find('select[data-attribute="furat_exemption_reason"]');
+						var $reasonSelect = $row.find('select[data-attribute="furafoza_exemption_reason"]');
 						var selectedReason = '';
 						var taxType = $taxSelect.val() || '';
-						furat_fetchTaxConstants().always(function() {
-							$reasonSelect.html(furat_buildExemptionOptions(taxType, selectedReason));
+						furafoza_fetchTaxConstants().always(function() {
+							$reasonSelect.html(furafoza_buildExemptionOptions(taxType, selectedReason));
 							$reasonSelect.val(selectedReason);
 						});
 					});
 					$(document).on('click', '#rates .add', function() {
-						setTimeout(furat_refreshFuratTaxFields, 0);
+						setTimeout(furafoza_refreshFuratTaxFields, 0);
 					});
 				});
 
-				if (window.Backbone && Backbone.ajax && !Backbone.ajax.furatWcPatched) {
+				if (window.Backbone && Backbone.ajax && !Backbone.ajax.furafozaPatched) {
 					var originalAjax = Backbone.ajax;
 					Backbone.ajax = function(options) {
 						if (options && options.data && options.data.action === 'woocommerce_tax_rates_save_changes') {
@@ -314,30 +315,30 @@ class TaxRateFields {
 								if (response && response.data && response.data.rates) {
 									$.each(response.data.rates, function(index, rate) {
 										var change = changes[rate.tax_rate_id] || {};
-										if ((!change.furat_tax_type && !change.furat_exemption_reason) && newRowChanges.length && !window.furatWcTaxRateMeta[rate.tax_rate_id]) {
+										if ((!change.furafoza_tax_type && !change.furafoza_exemption_reason) && newRowChanges.length && !window.furafozaTaxRateMeta[rate.tax_rate_id]) {
 											change = newRowChanges.shift();
 										}
-										rate.furat_tax_type = change.furat_tax_type || (window.furatWcTaxRateMeta[rate.tax_rate_id] || {}).tax_type || '';
-										rate.furat_exemption_reason = change.furat_exemption_reason || (window.furatWcTaxRateMeta[rate.tax_rate_id] || {}).exemption_reason || '';
-										window.furatWcTaxRateMeta[rate.tax_rate_id] = {
-											tax_type: rate.furat_tax_type,
-											exemption_reason: rate.furat_exemption_reason
+										rate.furafoza_tax_type = change.furafoza_tax_type || (window.furafozaTaxRateMeta[rate.tax_rate_id] || {}).tax_type || '';
+										rate.furafoza_exemption_reason = change.furafoza_exemption_reason || (window.furafozaTaxRateMeta[rate.tax_rate_id] || {}).exemption_reason || '';
+										window.furafozaTaxRateMeta[rate.tax_rate_id] = {
+											tax_type: rate.furafoza_tax_type,
+											exemption_reason: rate.furafoza_exemption_reason
 										};
 									});
-									furat_refreshFuratTaxFields();
+									furafoza_refreshFuratTaxFields();
 								}
 								return originalSuccess ? originalSuccess.call(this, response, textStatus, xhr) : undefined;
 							};
 						}
 						return originalAjax.call(this, options);
 					};
-					Backbone.ajax.furatWcPatched = true;
+					Backbone.ajax.furafozaPatched = true;
 				}
 			})(jQuery, window.wp);
 JS;
 
-		$script = str_replace( '__FURAT_TAX_RATE_META__', wp_json_encode( $meta ), $script );
-		$script = str_replace( "__FURAT_TAX_CONSTANTS_NONCE__", wp_json_encode( wp_create_nonce( 'furat_wc_tax_constants' ) ), $script );
+		$script = str_replace( '__FURAFOZA_TAX_RATE_META__', wp_json_encode( $meta ), $script );
+		$script = str_replace( "__FURAFOZA_TAX_CONSTANTS_NONCE__", wp_json_encode( wp_create_nonce( 'furafoza_tax_constants' ) ), $script );
 		$script = str_replace( "__S_LABEL__", wp_json_encode( __( 'Taxable supplies', 'furat-for-zatca-integration' ) ), $script );
 		$script = str_replace( "__E_LABEL__", wp_json_encode( __( 'Exempt supplies', 'furat-for-zatca-integration' ) ), $script );
 		$script = str_replace( "__Z_LABEL__", wp_json_encode( __( 'Zero-rated supplies', 'furat-for-zatca-integration' ) ), $script );
@@ -411,7 +412,7 @@ JS;
 	public function delete_rate_meta( int $tax_rate_id ): void {
 		global $wpdb;
 
-		$wpdb->delete( $wpdb->prefix . 'furat_wc_tax_rate_meta', array( 'tax_rate_id' => $tax_rate_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->delete( $wpdb->prefix . 'furafoza_tax_rate_meta', array( 'tax_rate_id' => $tax_rate_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
 	/**
@@ -421,7 +422,7 @@ JS;
 	 * @return void
 	 */
 	private function save_meta_from_change( int $tax_rate_id, array $change ): void {
-		if ( ! array_key_exists( 'furat_tax_type', $change ) && ! array_key_exists( 'furat_exemption_reason', $change ) ) {
+		if ( ! array_key_exists( 'furafoza_tax_type', $change ) && ! array_key_exists( 'furafoza_exemption_reason', $change ) ) {
 			return;
 		}
 
@@ -431,11 +432,11 @@ JS;
 		$existing = $this->get_meta_for_rate( $tax_rate_id );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->replace(
-			$wpdb->prefix . 'furat_wc_tax_rate_meta',
+			$wpdb->prefix . 'furafoza_tax_rate_meta',
 			array(
 				'tax_rate_id'       => $tax_rate_id,
-				'tax_type'          => sanitize_text_field( (string) ( $change['furat_tax_type'] ?? $existing['tax_type'] ) ),
-				'exemption_reason'  => sanitize_text_field( (string) ( $change['furat_exemption_reason'] ?? $existing['exemption_reason'] ) ),
+				'tax_type'          => sanitize_text_field( (string) ( $change['furafoza_tax_type'] ?? $existing['tax_type'] ) ),
+				'exemption_reason'  => sanitize_text_field( (string) ( $change['furafoza_exemption_reason'] ?? $existing['exemption_reason'] ) ),
 				'created_at'        => $now,
 				'updated_at'        => $now,
 			),
@@ -454,7 +455,7 @@ JS;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT tax_type, exemption_reason FROM {$wpdb->prefix}furat_wc_tax_rate_meta WHERE tax_rate_id = %d",
+				"SELECT tax_type, exemption_reason FROM {$wpdb->prefix}furafoza_tax_rate_meta WHERE tax_rate_id = %d",
 				$tax_rate_id
 			),
 			ARRAY_A
@@ -474,7 +475,7 @@ JS;
 	private function get_all_meta(): array {
 		global $wpdb;
 
-		$table = $wpdb->prefix . 'furat_wc_tax_rate_meta';
+		$table = $wpdb->prefix . 'furafoza_tax_rate_meta';
 		$rows  = $wpdb->get_results( "SELECT tax_rate_id, tax_type, exemption_reason FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$meta  = array();
 

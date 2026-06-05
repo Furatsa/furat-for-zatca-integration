@@ -2,10 +2,10 @@
 /**
  * API response value object.
  *
- * @package FuratWooCommerce\API
+ * @package FurafozaIntegration\API
  */
 
-namespace FuratWooCommerce\API;
+namespace FurafozaIntegration\API;
 
 class ApiResponse {
 	/**

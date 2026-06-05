@@ -9,12 +9,12 @@ class ComposerStaticInit398829aceb25a79b9f0c208e8f750c2c
     public static $prefixLengthsPsr4 = array (
         'F' => 
         array (
-            'FuratWooCommerce\\' => 17,
+            'FurafozaIntegration\\' => 20,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'FuratWooCommerce\\' => 
+        'FurafozaIntegration\\' => 
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),

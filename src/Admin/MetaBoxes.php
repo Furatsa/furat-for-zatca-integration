@@ -2,15 +2,15 @@
 /**
  * Admin meta boxes. Renders Furat-related meta boxes and profile panels in the WordPress admin.
  *
- * @package FuratWooCommerce\Admin
+ * @package FurafozaIntegration\Admin
  */
 
-namespace FuratWooCommerce\Admin;
+namespace FurafozaIntegration\Admin;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\SettingsRepository;
-use FuratWooCommerce\Support\Container;
+use FurafozaIntegration\SettingsRepository;
+use FurafozaIntegration\Support\Container;
 use WC_Order;
 
 class MetaBoxes {
@@ -42,7 +42,7 @@ class MetaBoxes {
 	 * @return void
 	 */
 	public function add_order_box(): void {
-		add_meta_box( 'furat_wc_order', __( 'Furat Invoice', 'furat-for-zatca-integration' ), array( $this, 'render_order_box' ), wc_get_page_screen_id( 'shop-order' ), 'side', 'default' );
+		add_meta_box( 'furafoza_order', __( 'Furat Invoice', 'furat-for-zatca-integration' ), array( $this, 'render_order_box' ), wc_get_page_screen_id( 'shop-order' ), 'side', 'default' );
 	}
 
 	/**
@@ -57,13 +57,13 @@ class MetaBoxes {
 			return;
 		}
 
-		$invoice_id = (string) $order->get_meta( '_furat_invoice_id' );
-		$transaction_id = (string) $order->get_meta( '_furat_transaction_id' );
-		$refund_id = (string) $order->get_meta( '_furat_refund_id' );
-		$status     = (string) $order->get_meta( '_furat_invoice_status' );
-		$refund_pdf_url      = (string) $order->get_meta( '_furat_refund_pdf_url' );
-		$transaction_pdf_url      = (string) $order->get_meta( '_furat_transaction_pdf_url' );
-		$error      = (string) $order->get_meta( '_furat_invoice_last_error' );
+		$invoice_id = (string) $order->get_meta( '_furafoza_invoice_id' );
+		$transaction_id = (string) $order->get_meta( '_furafoza_transaction_id' );
+		$refund_id = (string) $order->get_meta( '_furafoza_refund_id' );
+		$status     = (string) $order->get_meta( '_furafoza_invoice_status' );
+		$refund_pdf_url      = (string) $order->get_meta( '_furafoza_refund_pdf_url' );
+		$transaction_pdf_url      = (string) $order->get_meta( '_furafoza_transaction_pdf_url' );
+		$error      = (string) $order->get_meta( '_furafoza_invoice_last_error' );
 		?>
 		<p><strong><?php esc_html_e( 'Invoice ID:', 'furat-for-zatca-integration' ); ?></strong> <?php echo esc_html( $invoice_id ?: '-' ); ?></p>
 		<p><strong><?php esc_html_e( 'Transaction ID:', 'furat-for-zatca-integration' ); ?></strong> <?php echo esc_html( $transaction_id ?: '-' ); ?></p>
@@ -77,11 +77,11 @@ class MetaBoxes {
 		<p>
 			<?php if ( $invoice_id ) : ?>
 				<?php
-				$furat_order_url = str_replace( '/api/invoicing/v1', '', $this->settings->api_base_url() ) . '/invoicing/show-order/' . rawurlencode( $invoice_id ) . '/invoices';
+				$furafoza_order_url = str_replace( '/api/invoicing/v1', '', $this->settings->api_base_url() ) . '/invoicing/show-order/' . rawurlencode( $invoice_id ) . '/invoices';
 				?>
-				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $furat_order_url ); ?>"><?php esc_html_e( 'Open in Furat', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $furafoza_order_url ); ?>"><?php esc_html_e( 'Open in Furat', 'furat-for-zatca-integration' ); ?></a>
 			
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_resync_invoice&order_id=' . $order->get_id() ), 'furat_wc_resync_invoice' ) ); ?>"><?php esc_html_e( 'Re-sync invoice', 'furat-for-zatca-integration' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_resync_invoice&order_id=' . $order->get_id() ), 'furafoza_resync_invoice' ) ); ?>"><?php esc_html_e( 'Re-sync invoice', 'furat-for-zatca-integration' ); ?></a>
 			<?php endif; ?>
 			<?php if ( $transaction_pdf_url ) : ?>
 				<a class="button" target="_blank" rel="noopener" href="<?php echo esc_url( $transaction_pdf_url ); ?>"><?php esc_html_e( 'e-Invoice', 'furat-for-zatca-integration' ); ?></a>
@@ -104,9 +104,9 @@ class MetaBoxes {
 			return;
 		}
 		echo '<div class="options_group">';
-		wp_nonce_field( 'furat_save_product_panel', 'furat_product_panel_nonce' );
-		woocommerce_wp_text_input( array( 'id' => '_furat_item_id', 'label' => __( 'Furat item ID', 'furat-for-zatca-integration' ), 'value' => $product_object->get_meta( '_furat_item_id' ), 'desc_tip' => true, 'description' => __( 'Stored Furat item identifier.', 'furat-for-zatca-integration' ) ) );
-		printf( '<p class="form-field"><a class="button" href="%s">%s</a></p>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=item&id=' . $product_object->get_id() ), 'furat_wc_manual_sync' ) ), esc_html__( 'Sync with Furat', 'furat-for-zatca-integration' ) );
+		wp_nonce_field( 'furafoza_save_product_panel', 'furafoza_product_panel_nonce' );
+		woocommerce_wp_text_input( array( 'id' => '_furafoza_item_id', 'label' => __( 'Furat item ID', 'furat-for-zatca-integration' ), 'value' => $product_object->get_meta( '_furafoza_item_id' ), 'desc_tip' => true, 'description' => __( 'Stored Furat item identifier.', 'furat-for-zatca-integration' ) ) );
+		printf( '<p class="form-field"><a class="button" href="%s">%s</a></p>', esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_manual_sync&type=item&id=' . $product_object->get_id() ), 'furafoza_manual_sync' ) ), esc_html__( 'Sync with Furat', 'furat-for-zatca-integration' ) );
 		echo '</div>';
 	}
 
@@ -117,7 +117,7 @@ class MetaBoxes {
 	 * @return void
 	 */
 	public function save_product_panel( int $product_id ): void {
-		if ( ! isset( $_POST['furat_product_panel_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['furat_product_panel_nonce'] ) ), 'furat_save_product_panel' ) ) {
+		if ( ! isset( $_POST['furafoza_product_panel_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['furafoza_product_panel_nonce'] ) ), 'furafoza_save_product_panel' ) ) {
 			return;
 		}
 
@@ -126,8 +126,8 @@ class MetaBoxes {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( isset( $_POST['_furat_item_id'] ) ) {
-			$product->update_meta_data( '_furat_item_id', sanitize_text_field( wp_unslash( $_POST['_furat_item_id'] ) ) );
+		if ( isset( $_POST['_furafoza_item_id'] ) ) {
+			$product->update_meta_data( '_furafoza_item_id', sanitize_text_field( wp_unslash( $_POST['_furafoza_item_id'] ) ) );
 			$product->save();
 		}
 	}
@@ -145,8 +145,8 @@ class MetaBoxes {
 			<tr>
 				<th><?php esc_html_e( 'Furat customer ID', 'furat-for-zatca-integration' ); ?></th>
 				<td>
-					<code><?php echo esc_html( (string) get_user_meta( $user->ID, '_furat_customer_id', true ) ?: '-' ); ?></code>
-					<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furat_wc_manual_sync&type=customer&id=' . $user->ID ), 'furat_wc_manual_sync' ) ); ?>"><?php esc_html_e( 'Sync with Furat', 'furat-for-zatca-integration' ); ?></a></p>
+					<code><?php echo esc_html( (string) get_user_meta( $user->ID, '_furafoza_customer_id', true ) ?: '-' ); ?></code>
+					<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=furafoza_manual_sync&type=customer&id=' . $user->ID ), 'furafoza_manual_sync' ) ); ?>"><?php esc_html_e( 'Sync with Furat', 'furat-for-zatca-integration' ); ?></a></p>
 				</td>
 			</tr>
 		</table>

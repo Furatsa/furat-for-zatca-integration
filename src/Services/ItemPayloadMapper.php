@@ -2,10 +2,10 @@
 /**
  * Item payload mapper. Maps WooCommerce products into the payload expected by the remote item API.
  *
- * @package FuratWooCommerce\Services
+ * @package FurafozaIntegration\Services
  */
 
-namespace FuratWooCommerce\Services;
+namespace FurafozaIntegration\Services;
 
 use WC_Product;
 
@@ -28,7 +28,7 @@ class ItemPayloadMapper {
 		);
 
 		// Remove empty values and allow other code to modify the payload.
-		return apply_filters( 'furat_wc_item_payload', array_filter( $payload, static fn ( mixed $value ): bool => '' !== $value && null !== $value ), $product );
+		return apply_filters( 'furafoza_item_payload', array_filter( $payload, static fn ( mixed $value ): bool => '' !== $value && null !== $value ), $product );
 	}
 }
 

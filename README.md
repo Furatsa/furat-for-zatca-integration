@@ -25,7 +25,7 @@ Go to `WooCommerce > Settings > Furat` and configure:
 
 Webhook URL:
 
-`/wp-json/furat/v1/webhook`
+`/wp-json/furafoza/v1/webhook`
 
 ## Queue
 
@@ -41,7 +41,6 @@ The plugin declares compatibility with WooCommerce High-Performance Order Storag
 - `docs/installation.md`
 - `docs/configuration.md`
 - `docs/developer-hooks.md`
-- `docs/qa-checklist.md`
 
 ## External Services
 

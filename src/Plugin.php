@@ -2,36 +2,36 @@
 /**
  * Plugin bootstrap. Boots the plugin, registers services, and wires up all integrations.
  *
- * @package FuratWooCommerce
+ * @package FurafozaIntegration
  */
 
-namespace FuratWooCommerce;
+namespace FurafozaIntegration;
 
 defined( "ABSPATH" ) || exit;
 
-use FuratWooCommerce\Admin\AdminActions;
-use FuratWooCommerce\Admin\MetaBoxes;
-use FuratWooCommerce\Admin\PaymentGatewayFields;
-use FuratWooCommerce\Admin\SettingsPage;
-use FuratWooCommerce\Admin\TaxRateFields;
-use FuratWooCommerce\Admin\ToolsPage;
-use FuratWooCommerce\API\ApiClient;
-use FuratWooCommerce\API\EndpointRegistry;
-use FuratWooCommerce\Database\Installer;
-use FuratWooCommerce\Database\SyncHistoryRepository;
-use FuratWooCommerce\Logs\Logger;
-use FuratWooCommerce\Queue\QueueManager;
-use FuratWooCommerce\Services\CustomerSyncService;
-use FuratWooCommerce\Services\InvoiceSyncService;
-use FuratWooCommerce\Services\ItemSyncService;
-use FuratWooCommerce\Services\PaymentSyncService;
-use FuratWooCommerce\Support\Container;
-use FuratWooCommerce\Webhooks\SignatureVerifier;
-use FuratWooCommerce\Webhooks\WebhookController;
-use FuratWooCommerce\WooCommerce\Compatibility;
-use FuratWooCommerce\WooCommerce\CheckoutFields;
-use FuratWooCommerce\WooCommerce\ClassicCheckoutFields;
-use FuratWooCommerce\WooCommerce\Hooks;
+use FurafozaIntegration\Admin\AdminActions;
+use FurafozaIntegration\Admin\MetaBoxes;
+use FurafozaIntegration\Admin\PaymentGatewayFields;
+use FurafozaIntegration\Admin\SettingsPage;
+use FurafozaIntegration\Admin\TaxRateFields;
+use FurafozaIntegration\Admin\ToolsPage;
+use FurafozaIntegration\API\ApiClient;
+use FurafozaIntegration\API\EndpointRegistry;
+use FurafozaIntegration\Database\Installer;
+use FurafozaIntegration\Database\SyncHistoryRepository;
+use FurafozaIntegration\Logs\Logger;
+use FurafozaIntegration\Queue\QueueManager;
+use FurafozaIntegration\Services\CustomerSyncService;
+use FurafozaIntegration\Services\InvoiceSyncService;
+use FurafozaIntegration\Services\ItemSyncService;
+use FurafozaIntegration\Services\PaymentSyncService;
+use FurafozaIntegration\Support\Container;
+use FurafozaIntegration\Webhooks\SignatureVerifier;
+use FurafozaIntegration\Webhooks\WebhookController;
+use FurafozaIntegration\WooCommerce\Compatibility;
+use FurafozaIntegration\WooCommerce\CheckoutFields;
+use FurafozaIntegration\WooCommerce\ClassicCheckoutFields;
+use FurafozaIntegration\WooCommerce\Hooks;
 
 class Plugin {
 	// Singleton instance for the plugin bootstrap.
@@ -60,7 +60,7 @@ class Plugin {
 	 */
 	public static function activate(): void {
 		// Load the installer and create or upgrade the plugin tables.
-		require_once FURAT_WC_PATH . 'src/Database/Installer.php';
+		require_once FURAFOZA_PATH . 'src/Database/Installer.php';
 		( new Installer() )->install();
 	}
 
@@ -152,7 +152,7 @@ class Plugin {
 	 */
 	private function maybe_install(): void {
 		// Re-run the installer whenever the stored schema version is outdated.
-		if ( Installer::DB_VERSION !== get_option( 'furat_wc_db_version' ) ) {
+		if ( Installer::DB_VERSION !== get_option( 'furafoza_db_version' ) ) {
 			( new Installer() )->install();
 		}
 	}
@@ -173,10 +173,10 @@ class Plugin {
 		$c->set( ApiClient::class, fn ( Container $c ) => new ApiClient( $c->get( SettingsRepository::class ), $c->get( Logger::class ) ) );
 		$c->set( SyncHistoryRepository::class, fn () => new SyncHistoryRepository() );
 		// Remote API wrappers.
-		$c->set( \FuratWooCommerce\Services\CustomerService::class, fn ( Container $c ) => new \FuratWooCommerce\Services\CustomerService( $c->get( ApiClient::class ) ) );
-		$c->set( \FuratWooCommerce\Services\ItemService::class, fn ( Container $c ) => new \FuratWooCommerce\Services\ItemService( $c->get( ApiClient::class ) ) );
-		$c->set( \FuratWooCommerce\Services\InvoiceService::class, fn ( Container $c ) => new \FuratWooCommerce\Services\InvoiceService( $c->get( ApiClient::class ) ) );
-		$c->set( \FuratWooCommerce\Services\PaymentService::class, fn ( Container $c ) => new \FuratWooCommerce\Services\PaymentService( $c->get( ApiClient::class ) ) );
+		$c->set( \FurafozaIntegration\Services\CustomerService::class, fn ( Container $c ) => new \FurafozaIntegration\Services\CustomerService( $c->get( ApiClient::class ) ) );
+		$c->set( \FurafozaIntegration\Services\ItemService::class, fn ( Container $c ) => new \FurafozaIntegration\Services\ItemService( $c->get( ApiClient::class ) ) );
+		$c->set( \FurafozaIntegration\Services\InvoiceService::class, fn ( Container $c ) => new \FurafozaIntegration\Services\InvoiceService( $c->get( ApiClient::class ) ) );
+		$c->set( \FurafozaIntegration\Services\PaymentService::class, fn ( Container $c ) => new \FurafozaIntegration\Services\PaymentService( $c->get( ApiClient::class ) ) );
 		// Sync orchestration services.
 		$c->set( CustomerSyncService::class, fn ( Container $c ) => new CustomerSyncService( $c ) );
 		$c->set( ItemSyncService::class, fn ( Container $c ) => new ItemSyncService( $c ) );
