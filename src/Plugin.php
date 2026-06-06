@@ -8,10 +8,11 @@
 namespace FurafozaIntegration;
 
 defined( "ABSPATH" ) || exit;
-
+use FurafozaIntegration\Admin\OrderListColumns;
 use FurafozaIntegration\Admin\AdminActions;
 use FurafozaIntegration\Admin\MetaBoxes;
 use FurafozaIntegration\Admin\PaymentGatewayFields;
+use FurafozaIntegration\Admin\ProductListColumns;
 use FurafozaIntegration\Admin\SettingsPage;
 use FurafozaIntegration\Admin\TaxRateFields;
 use FurafozaIntegration\Admin\ToolsPage;
@@ -107,10 +108,29 @@ class Plugin {
 		$this->container->get( MetaBoxes::class )->register();
 		$this->container->get( PaymentGatewayFields::class )->register();
 		$this->container->get( QueueManager::class )->register();
+		$this->container->get( OrderListColumns::class )->register();
 		$this->container->get( Hooks::class )->register();
 		$this->container->get( CheckoutFields::class )->register();
 		$this->container->get( ClassicCheckoutFields::class )->register();
 		$this->container->get( WebhookController::class )->register();
+		$this->container->get( ProductListColumns::class )->register();
+
+		// Enqueue custom admin styles.
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_global_admin_assets' ) );
+	}
+
+	/**
+	 * Enqueue global admin styles.
+	 *
+	 * @return void
+	 */
+	public function enqueue_global_admin_assets(): void {
+		wp_enqueue_style(
+			'furafoza-admin-global',
+			FURAFOZA_URL . 'assets/css/admin.css',
+			array(),
+			FURAFOZA_VERSION
+		);
 	}
 
 	/**
@@ -194,6 +214,8 @@ class Plugin {
 		$c->set( SignatureVerifier::class, fn ( Container $c ) => new SignatureVerifier( $c->get( SettingsRepository::class ) ) );
 		$c->set( WebhookController::class, fn ( Container $c ) => new WebhookController( $c ) );
 		$c->set( CheckoutFields::class, fn ( Container $c ) => new CheckoutFields( $c ) );
+		$c->set( OrderListColumns::class, fn ( Container $c ) => new OrderListColumns() );
 		$c->set( ClassicCheckoutFields::class, fn ( Container $c ) => new ClassicCheckoutFields() );
+		$c->set( ProductListColumns::class, fn ( Container $c ) => new ProductListColumns() );
 	}
 }
