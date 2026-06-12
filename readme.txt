@@ -95,10 +95,12 @@ Furat for Zatca integration adds a WooCommerce settings tab, Action Scheduler ba
 == Frequently Asked Questions ==
 
 = Is the plugin compliant with ZATCA Phase 2? =
-Yes, Furat is designed to meet both Phase 1 (Generation) and Phase 2 (Integration) requirements for e-invoicing in Saudi Arabia.
+Yes, Furat is designed to meet both Phase 1 (Generation) and Phase 2 (Integration) requirements for e-invoicing in Saudi Arabia.  
+نعم، تم تصميم فرات لتلبية متطلبات المرحلة الأولى (مرحلة الإصدار) والمرحلة الثانية (مرحلة الربط والتكامل) للفوترة الإلكترونية في المملكة العربية السعودية.
 
 = How can I obtain my API credentials? =
-You can get your API keys by creating an account on the [furat.sa](https://furat.sa) platform.
+You can get your API keys by creating an account on the [furat.sa](https://furat.sa) platform.  
+يمكنك الحصول على مفاتيح الربط الخاصة بك من خلال إنشاء حساب على منصة [فرات](https://furat.sa).
 
 == External Services ==
 
