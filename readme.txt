@@ -113,9 +113,10 @@ When:
 - When creating or syncing invoices
 
 Service provider:
-[furat.sa](https://furat.sa)
+https://furat.sa
 
-[Privacy Policy](https://furat.sa/ar/privacy-policy)
+Privacy Policy:
+https://furat.sa/ar/privacy-policy
 
-
-[Terms of Service](https://furat.sa/ar/terms-and-conditions)
+Terms of Service:
+https://furat.sa/ar/terms-and-conditions
