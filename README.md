@@ -1,13 +1,34 @@
 # Furat for Zatca Integration
 
-Production-oriented WooCommerce plugin that synchronizes customers, products/items, invoices, payments, refunds, and webhook events with the Furat billing API.
+Furat for Zatca Integration is a Woocommerce Plugin solution for managing and issuing electronic invoices compliant with Zakat, Tax and Customs Authority (ZATCA) requirements in Saudi Arabia. It streamlines the creation of e-invoices and tax invoices, ensuring full adherence to Saudi e-Invoicing regulations.
+
+## Key Features
+
+* **ZATCA Compliance:** Create and manage electronic invoices fully compliant with ZATCA regulations (Phase 1 & Phase 2).
+* **Tax Invoices:** Issue standard tax invoices and simplified tax invoices effortlessly.
+* **QR Codes:** Automatically generate QR codes for invoices as per ZATCA requirements.
+* **Real-time Monitoring:** Track the status of your invoices and payments instantly.
+* **Resource Management:** Easily manage customers, products, and services.
+* **Financial Reporting:** Access detailed reports and statistics for informed decision-making.
+* **Automation:** Minimize human errors through comprehensive workflow automation.
+* **Integrations:** Connect seamlessly with various payment systems.
+* **Universal Access:** Access your data securely from anywhere at any time.
+
+## Target Audience
+
+* Companies and Institutions.
+* E-commerce stores.
+* Service providers and freelancers.
+* Entrepreneurs.
+* Accountants and financial managers.
 
 ## Requirements
 
 - PHP 8.2+
 - WordPress 6.5+
-- WooCommerce with Action Scheduler
-- Furat API access token
+- WooCommerce (HPOS Compatible)
+- Action Scheduler (included with WooCommerce)
+- Furat API access token (obtainable from [furat.sa](https://furat.sa))
 
 ## Configuration
 
@@ -29,11 +50,11 @@ Webhook URL:
 
 ## Queue
 
-All background work uses WooCommerce Action Scheduler. The plugin does not use WP Cron for customer, item, invoice, payment, refund, webhook, or retry processing.
+All background work uses WooCommerce Action Scheduler for reliable synchronization. The plugin does not use WP Cron for customer, item, invoice, payment, refund, webhook, or retry processing.
 
 ## HPOS
 
-The plugin declares compatibility with WooCommerce High-Performance Order Storage and uses WooCommerce CRUD APIs for order metadata.
+The plugin is fully compatible with WooCommerce High-Performance Order Storage (HPOS) and uses WooCommerce CRUD APIs for managing order metadata.
 
 ## Documentation
 
