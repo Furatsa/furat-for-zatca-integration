@@ -6,7 +6,7 @@ Requires PHP: 8.2
 Tested up to: 7.0
 Stable tag: 1.0.0
 License: GPLv2 or later
-Tags: woocommerce, invoices, accounting, furat
+Tags: Zatca, Tax & Invoicing, e-invoicing, invoices, accounting, furat
 
 A comprehensive solution for issuing and managing ZATCA-compliant electronic invoices in Saudi Arabia.
 
@@ -92,6 +92,15 @@ Furat for Zatca integration adds a WooCommerce settings tab, Action Scheduler ba
 3. Activate Furat for Zatca integration.
 4. Go to WooCommerce > Settings > Furat and configure API credentials.
 
+== Screenshots ==
+1. Furat System Dashboard.
+2. All Issued Invoices List In Furat System.
+3. Invoice Details View In Furat System.
+4. Main settings and API credentials configuration for Furat integration.
+5. Synchronization status Of Orders.
+6. Synchronization status Of Products.
+7. Order Note Widget And Furat Widget.
+
 == Frequently Asked Questions ==
 
 = Is the plugin compliant with ZATCA Phase 2? =
@@ -115,10 +124,8 @@ When:
 - When creating or syncing invoices
 
 Service provider:
-https://furat.sa
+[furat.sa](https://furat.sa)
 
-Privacy Policy:
-https://furat.sa/ar/privacy-policy
+[Privacy Policy](https://furat.sa/privacy-policy)
 
-Terms of Service:
-https://furat.sa/ar/terms-and-conditions
+[Terms of Service](https://furat.sa/privacy-policy)
